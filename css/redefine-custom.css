@@ -21,6 +21,69 @@ footer.footer .info-container > div:has(a[href="https://hexo.io"]) {
   display: none;
 }
 
+/* =========================================================
+ * 非文章阅读页（首页、归档、分类、标签、随笔、友链、关于）：
+ * 取消下滑时的 15px 模糊，随时清晰显示固定背景图；
+ * 文章详情页（含 .post-page-container）保持纯净纯色背景，专注阅读。
+ * ========================================================= */
+
+/* 去掉 Redefine 首页滚动触发的 15px 背景模糊与强制放大 */
+.home-banner-background {
+  filter: none !important;
+  -webkit-filter: none !important;
+  transform: none !important;
+  z-index: -1 !important;
+}
+
+/* 非文章页统一透明承载固定清晰背景 */
+main.page-container:not(:has(.post-page-container)) {
+  isolation: isolate;
+  background: transparent !important;
+}
+
+main.page-container:not(:has(.post-page-container)):not(:has(.home-banner-background))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("/img/Bannerimg.webp") center center / cover no-repeat;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 非文章页内容卡片与页脚：保留柔和半透明磨砂，既清晰阅读又透出背景氛围 */
+main.page-container:not(:has(.post-page-container)) .home-article-item,
+main.page-container:not(:has(.post-page-container)) .sidebar-content,
+main.page-container:not(:has(.post-page-container)) .sidebar-links,
+main.page-container:not(:has(.post-page-container)) .page-template-container,
+main.page-container:not(:has(.post-page-container)) .archive-container,
+main.page-container:not(:has(.post-page-container)) footer.footer {
+  background-color: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html.dark main.page-container:not(:has(.post-page-container)) .home-article-item,
+html.dark main.page-container:not(:has(.post-page-container)) .sidebar-content,
+html.dark main.page-container:not(:has(.post-page-container)) .sidebar-links,
+html.dark main.page-container:not(:has(.post-page-container)) .page-template-container,
+html.dark main.page-container:not(:has(.post-page-container)) .archive-container,
+html.dark main.page-container:not(:has(.post-page-container)) footer.footer {
+  background-color: rgba(24, 27, 34, 0.8) !important;
+}
+
+/* 亮色模式下，非首页首屏的导航栏使用浅色高对比磨砂底，避免黑字落在暗色背景图上 */
+html.light main.page-container:not(:has(.post-page-container)) .navbar-container {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html.dark main.page-container:not(:has(.post-page-container)) .navbar-container {
+  background: rgba(20, 23, 31, 0.74) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 /* 首页亮色模式下，暗色头图顶部的导航栏使用深色磨砂底 + 白色清晰文字；滚动后恢复浅色磨砂 */
 html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) {
   background: rgba(15, 23, 42, 0.45) !important;
@@ -245,6 +308,12 @@ html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-b
 }
 
 @media (max-width: 640px) {
+  main.page-container:not(:has(.post-page-container)) .page-template-container,
+  main.page-container:not(:has(.post-page-container)) .archive-container {
+    padding: 1.2rem 1rem;
+    border-radius: 14px;
+  }
+
   .redefine-about-hero {
     flex-direction: column;
     text-align: center;
