@@ -262,6 +262,19 @@ html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-b
   border-color: var(--primary-color);
 }
 
+/* Mermaid 图表居中与移动端横向滚动保护 */
+.markdown-body .mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+
+.markdown-body .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
 /* 保留对外链 shields 徽章的兜底排版 */
 .markdown-body img[src*="img.shields.io"] {
   display: inline-block !important;
