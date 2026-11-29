@@ -1,420 +1,692 @@
-
-
 <!DOCTYPE html>
-<html lang="zh-CN" data-default-color-scheme=auto>
-
-
-
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="coojoo,Web安全,攻防渗透,Java安全,免杀对抗,代码审计,AI Agent,RAG">
+    
+    
+    <meta name="author" content="coojoo">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
 
-  <link rel="apple-touch-icon" sizes="76x76" href="/img/candy.png">
-  <link rel="icon" href="/img/candy.png">
-  
+                // Try immediately
+                if (addBodyClass()) return;
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
-  <meta http-equiv="x-ua-compatible" content="ie=edge">
-  
-  <meta name="theme-color" content="#1b1b26">
-  <meta name="author" content="Candy">
-  <meta name="keywords" content="">
-  
-    <meta name="description" content="一、RMI前言介绍RMI作为后续漏洞中最为基础的利用手段之一，非常需要进行学习和深入理解。需要注意的是：  影响版本：&lt;&#x3D;jdk8u121； 原因：&gt;jdk8u121，bind、rebind、unbind三个方法只能对localhost进行攻击；  二、RMI基础2.1 RMI介绍RMI 全称 Remote Method Invocation（远程方法调用）：在一个 JVM">
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://coojoo.cn/2024/12/06/rmi基础/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="coojoo 的个人技术博客，记录攻防渗透、Java 安全、代码审计、免杀对抗与 AI Agent 实践。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="RMI基础">
 <meta property="og:url" content="https://coojoo.cn/2024/12/06/RMI%E5%9F%BA%E7%A1%80/index.html">
-<meta property="og:site_name" content="Welcome Candy Box">
-<meta property="og:description" content="一、RMI前言介绍RMI作为后续漏洞中最为基础的利用手段之一，非常需要进行学习和深入理解。需要注意的是：  影响版本：&lt;&#x3D;jdk8u121； 原因：&gt;jdk8u121，bind、rebind、unbind三个方法只能对localhost进行攻击；  二、RMI基础2.1 RMI介绍RMI 全称 Remote Method Invocation（远程方法调用）：在一个 JVM">
+<meta property="og:site_name" content="coojoo&#39;s Blog">
+<meta property="og:description" content="coojoo 的个人技术博客，记录攻防渗透、Java 安全、代码审计、免杀对抗与 AI Agent 实践。">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202412062249768.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272051111.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272059732.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272203150.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272211894.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272245105.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272247371.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272248779.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272254583.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272306080.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272059732.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272313298.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272317140.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272323567.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272326897.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272333677.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281032751.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281040612.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281048983.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281111169.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281112774.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281112437.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281052844.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281222342.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281224027.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281532336.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281546410.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281553692.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281558454.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281601598.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281606090.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281612066.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281615450.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281629923.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281629591.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281630045.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281634689.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281637452.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281641472.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281644399.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281655103.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281657498.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281659359.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071015529.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071018294.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202412062250824.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071022939.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071031116.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071030167.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071033962.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071034195.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071035306.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071037179.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071046056.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071048367.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071049989.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071049819.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071052909.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071106531.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071111163.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071114582.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071118965.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071118912.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071124892.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071303765.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071312276.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071315849.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071319975.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071321017.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071323060.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410102308199.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072221399.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072224114.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072226786.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072228802.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072231075.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072232705.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072243890.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072243781.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072244397.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072244798.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101518117.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101525048.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101527397.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101529430.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101530836.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101533166.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101535022.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410111723061.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410111726851.png">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410121251578.png">
+<meta property="og:image" content="https://coojoo.cn/img/Bannerimg.webp">
 <meta property="article:published_time" content="2024-12-06T14:54:19.000Z">
 <meta property="article:modified_time" content="2026-04-27T06:33:12.640Z">
-<meta property="article:author" content="Candy">
+<meta property="article:author" content="coojoo">
 <meta property="article:tag" content="Java安全">
 <meta property="article:tag" content="反序列化">
 <meta property="article:tag" content="RMI">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202412062249768.png">
-  
-  
-    <meta name="referrer" content="no-referrer-when-downgrade">
-  
-  
-  <title>RMI基础 - Welcome Candy Box</title>
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://coojoo.cn/img/Bannerimg.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/img/candy.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/candy.png">
+    <meta name="theme-color" content="#3B7DD8">
+    <link rel="shortcut icon" href="/img/candy.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            RMI基础 | coojoo
+        
+    </title>
 
-  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
-
-
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
-
-
-
-<!-- 主题依赖的图标库，不要自行修改 -->
-<!-- Do not modify the link that theme dependent icons -->
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
 
 
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <link rel="stylesheet" href="/css/redefine-custom.css">
+                
+    
 
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
-
-
-<link  rel="stylesheet" href="/css/main.css" />
-
-
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
-  
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
-  
-
-
-
-  
-<link rel="stylesheet" href="/css/essay.css">
-
+    
+<link rel="stylesheet" href="/css/style.css">
 
 
-  <script id="fluid-configs">
-    var Fluid = window.Fluid || {};
-    Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
 
-    if (CONFIG.web_analytics.follow_dnt) {
-      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
-    }
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"coojoo.cn","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.65,"image_border_radius":"10px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"2.8rem","h2":"2.2rem","h3":"1.8rem","h4":"1.5rem","h5":"1.35rem","h6":"1.25rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"tokyo-night-dark"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/img/Bannerimg.webp","skip_dirs":[]}},"colors":{"primary":"#3B7DD8","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"210px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/img/Bannerimg.webp","description":"coojoo 的个人技术博客，记录攻防渗透、Java 安全、代码审计、免杀对抗与 AI Agent 实践。"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/img/Bannerimg.webp","dark":"/img/Bannerimg.webp"},"title":"Welcome to coojoo's Blog","subtitle":{"text":["攻防对抗 · Java 安全 · 免杀开发 · AI Agent","记录安全研究与工程实践的点滴"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":80,"backing_speed":55,"starting_delay":400,"backing_delay":2000,"loop":true,"smart_backspace":true},"text_color":{"light":"#ffffff","dark":"#e5e7eb"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.35rem","line_height":1.3},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/candyb0x"},{"icon":"fa-solid fa-at","url":"candyb0x@163.com"},{"icon":"fa-solid fa-at","url":""},{"icon":"fa-brands fa-telegram","url":""},{"icon":"","url":""}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#3b82f6","right":"#6366f1","transparency":15},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Archives":{"path":"/archives/","icon":"fa-regular fa-archive"},"Categories":{"path":"/categories/","icon":"fa-regular fa-folder"},"Tags":{"path":"/tags/","icon":"fa-regular fa-tags"},"随笔":{"path":"/essay/","icon":"fa-regular fa-feather"},"Friends":{"path":"/links/","icon":"fa-regular fa-link"},"About":{"path":"/about/","icon":"fa-regular fa-user"}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"cloud","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"攻防对抗 · Java 安全 · 代码审计 · 免杀开发 · AI Agent","show_on_mobile":true,"links":{"archives":{"path":"/archives/","icon":"fa-regular fa-archive"},"categories":{"path":"/categories/","icon":"fa-regular fa-folder"},"tags":{"path":"/tags/","icon":"fa-regular fa-tags"},"随笔":{"path":"/essay/","icon":"fa-regular fa-feather"},"friends":{"path":"/links/","icon":"fa-regular fa-link"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.8s; color: #ef4444\"></i>","start":"2024/05/07 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2024/05/07 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
   </script>
-  <script  src="/js/utils.js" ></script>
-  <script  src="/js/color-schema.js" ></script>
-  
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
 
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
 
-  
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
 <meta name="generator" content="Hexo 7.2.0"></head>
 
 
 <body>
-  
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
 
-  <header>
-    
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
 
-<div class="header-inner" style="height: 70vh;">
-  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <strong>Candy</strong>
-    </a>
+<main class="page-container" id="swup">
 
-    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <div class="animated-icon"><span></span><span></span><span></span></div>
-    </button>
+	
 
-    <!-- Collapsible content -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ml-auto text-center">
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/" target="_self">
-                <i class="iconfont icon-home-fill"></i>
-                <span>首页</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/archives/" target="_self">
-                <i class="iconfont icon-archive-fill"></i>
-                <span>归档</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/categories/" target="_self">
-                <i class="iconfont icon-category-fill"></i>
-                <span>分类</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/tags/" target="_self">
-                <i class="iconfont icon-tags-fill"></i>
-                <span>标签</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/essay/" target="_self">
-                <i class="iconfont icon-note"></i>
-                <span>随笔</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/links/" target="_self">
-                <i class="iconfont icon-link-fill"></i>
-                <span>友链</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/about/" target="_self">
-                <i class="iconfont icon-user-fill"></i>
-                <span>关于</span>
-              </a>
-            </li>
-          
-        
-        
-          <li class="nav-item" id="search-btn">
-            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
-              <i class="iconfont icon-search"></i>
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/img/candy.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                coojoo
+                
             </a>
-          </li>
-          
-        
-        
-          <li class="nav-item" id="color-toggle-btn">
-            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
-              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
-            </a>
-          </li>
-        
-      </ul>
-    </div>
-  </div>
-</nav>
-
-  
-
-<div id="banner" class="banner" parallax=true
-     style="background: url('/img/Bannerimg.png') no-repeat center center; background-size: cover;">
-  <div class="full-bg-img">
-    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
-      <div class="banner-text text-center fade-in-up">
-        <div class="h2">
-          
-            <span id="subtitle" data-typed-text="RMI基础"></span>
-          
         </div>
 
-        
-          
-  <div class="mt-3">
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-author" aria-hidden="true"></i>
-        Candy
-      </span>
-    
-    
-      <span class="post-meta">
-        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2024-12-06 22:54" pubdate>
-          2024年12月6日 晚上
-        </time>
-      </span>
-    
-  </div>
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
 
-  <div class="mt-1">
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-chart"></i>
-        
-          8k 字
-        
-      </span>
-    
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
 
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-clock-fill"></i>
-        
-        
-        
-          68 分钟
-        
-      </span>
-    
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
 
-    
-    
-      
-        <span id="busuanzi_container_page_pv" style="display: none">
-          <i class="iconfont icon-eye" aria-hidden="true"></i>
-          <span id="busuanzi_value_page_pv"></span> 次
-        </span>
-        
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives/"
+                                        >
+                                    <i class="fa-regular fa-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
 
-      
-    
-  </div>
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
 
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/categories/"
+                                        >
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    分类
+                                    
+                                </a>
 
-        
-      </div>
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
 
-      
-    </div>
-  </div>
-</div>
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/tags/"
+                                        >
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    标签
+                                    
+                                </a>
 
-</div>
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
 
-  </header>
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/essay/"
+                                        >
+                                    <i class="fa-regular fa-feather fa-fw"></i>
+                                    随笔
+                                    
+                                </a>
 
-  <main>
-    
-      
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
 
-<div class="container-fluid nopadding-x">
-  <div class="row nomargin-x">
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/links/"
+                                        >
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    友情链接
+                                    
+                                </a>
 
-    </div>
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
 
-    <div class="col-lg-8 nopadding-x-md">
-      <div class="container nopadding-x-md" id="board-ctn">
-        <div id="board">
-          <article class="post-content mx-auto">
-            <h1 id="seo-header">RMI基础</h1>
-            
-            
-              <div class="markdown-body">
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about/"
+                                        >
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
                 
-                <h1 id="一、RMI前言介绍"><a href="#一、RMI前言介绍" class="headerlink" title="一、RMI前言介绍"></a>一、RMI前言介绍</h1><p>RMI作为后续漏洞中最为基础的利用手段之一，非常需要进行学习和深入理解。<br>需要注意的是：</p>
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives/"
+                        >
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-regular fa-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories/"
+                        >
+                            <span>
+                                分类
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags/"
+                        >
+                            <span>
+                                标签
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/essay/"
+                        >
+                            <span>
+                                随笔
+                            </span>
+                            
+                                <i class="fa-regular fa-feather fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/links/"
+                        >
+                            <span>
+                                友情链接
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about/"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives/"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories/"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags/"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/links/"
+                        >
+                            <span>友情链接</span>
+                            <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">139</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">12</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">83</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">RMI基础</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/img/headimage.jpg">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">coojoo</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2024-12-06 22:54:19</span>
+        <span class="mobile">2024-12-06 22:54:19</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-04-27 14:33:12</span>
+            <span class="mobile">2026-04-27 14:33:12</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/Java%E5%AE%89%E5%85%A8/">Java安全</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/Java%E5%AE%89%E5%85%A8/">Java安全</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/">反序列化</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/RMI/">RMI</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>8.5k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>33 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<h1 id="一、RMI前言介绍"><a href="#一、RMI前言介绍" class="headerlink" title="一、RMI前言介绍"></a>一、RMI前言介绍</h1><p>RMI作为后续漏洞中最为基础的利用手段之一，非常需要进行学习和深入理解。<br>需要注意的是：</p>
 <ul>
 <li>影响版本：&lt;&#x3D;jdk8u121；</li>
 <li>原因：&gt;jdk8u121，bind、rebind、unbind三个方法只能对localhost进行攻击；</li>
@@ -425,7 +697,12 @@
 <p> JRMP协议如HTTP协议一样，规定了客户端和服务端要满足的规范</p>
 </blockquote>
 <ul>
-<li>RMI包括以下三个部分<img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202412062249768.png" srcset="/img/loading.gif" lazyload></li>
+<li>RMI包括以下三个部分<img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202412062249768.png"
+                     
+                ></li>
 <li>Server服务端：服务通过绑定远程对象，这个对象可以封装很多网络操作，也就是Socket</li>
 <li>Client客户端：客户端调用服务端的方法</li>
 </ul>
@@ -438,7 +715,7 @@
 <ul>
 <li>RemoteObj.java(<strong>编写一个远程接口，其中定义了一个 sayHello() 的方法</strong>)</li>
 </ul>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plain">public interface RemoteObj extends Remote &#123;<br>    public String sayHello(String keywords) throws RemoteException;<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">public interface RemoteObj extends Remote &#123;</span><br><span class="line">    public String sayHello(String keywords) throws RemoteException;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>要求：</p>
 <ol>
@@ -449,7 +726,7 @@
 <ul>
 <li>RemoteObjImpl.java(<strong>定义该接口的实现类 Impl</strong>)</li>
 </ul>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs plain">public class RemoteObjImpl extends UnicastRemoteObject implements RemoteObj &#123;<br>    public RemoteObjImpl() throws RemoteException &#123;<br><br>    &#125;<br><br>    @Override<br>    public String sayHello(String keywords) throws RemoteException &#123;<br>        String upKeywords = keywords.toUpperCase();<br>        System.out.println(upKeywords);<br>        return upKeywords;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">public class RemoteObjImpl extends UnicastRemoteObject implements RemoteObj &#123;</span><br><span class="line">    public RemoteObjImpl() throws RemoteException &#123;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    @Override</span><br><span class="line">    public String sayHello(String keywords) throws RemoteException &#123;</span><br><span class="line">        String upKeywords = keywords.toUpperCase();</span><br><span class="line">        System.out.println(upKeywords);</span><br><span class="line">        return upKeywords;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>要求：</p>
 <ol>
@@ -461,7 +738,7 @@
 <ul>
 <li>RMIServer.java(<strong>注册远程对象</strong>)</li>
 </ul>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs plain">public class RMIServer &#123;<br>    public static void main(String[] args) throws RemoteException &#123;<br>        RemoteObj remoteObj = new RemoteObjImpl();<br>        Registry registry = LocateRegistry.createRegistry(1099);<br>        registry.rebind(&quot;remoteObj&quot;, remoteObj);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">public class RMIServer &#123;</span><br><span class="line">    public static void main(String[] args) throws RemoteException &#123;</span><br><span class="line">        RemoteObj remoteObj = new RemoteObjImpl();</span><br><span class="line">        Registry registry = LocateRegistry.createRegistry(1099);</span><br><span class="line">        registry.rebind(&quot;remoteObj&quot;, remoteObj);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>port默认是1099端口，不写会自动补上，其他端口必须写；</p>
 <p>bind的绑定，只要和客户端去查找的registry一致即可</p>
@@ -470,22 +747,27 @@
 <ul>
 <li>RemoteObj.java(<strong>编写一个接口，定义远程对象类型</strong>)</li>
 </ul>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plain">public interface RemoteObj extends Remote &#123;<br>    public String sayHello(String keywords) throws RemoteException;<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">public interface RemoteObj extends Remote &#123;</span><br><span class="line">    public String sayHello(String keywords) throws RemoteException;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <ul>
 <li>RMIClient.java(<strong>编写客户端的代码，获取远程对象，并调用方法</strong>)</li>
 </ul>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs plain">public class RMIClient &#123;<br>    public static void main(String[] args) throws RemoteException, NotBoundException &#123;<br>        Registry registry = LocateRegistry.getRegistry(&quot;127.0.0.1&quot;, 1099);<br>        RemoteObj remoteObj = (RemoteObj)registry.lookup(&quot;remoteObj&quot;);<br>        remoteObj.sayHello(&quot;hello&quot;);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">public class RMIClient &#123;</span><br><span class="line">    public static void main(String[] args) throws RemoteException, NotBoundException &#123;</span><br><span class="line">        Registry registry = LocateRegistry.getRegistry(&quot;127.0.0.1&quot;, 1099);</span><br><span class="line">        RemoteObj remoteObj = (RemoteObj)registry.lookup(&quot;remoteObj&quot;);</span><br><span class="line">        remoteObj.sayHello(&quot;hello&quot;);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>这样我们就能够从远端服务端中调用RemoteHelloWorld对象的sayHello()方法了。</p>
-<h1 id="三、从Wireshark抓包分析RMI通信原理"><a href="#三、从Wireshark抓包分析RMI通信原理" class="headerlink" title="三、从Wireshark抓包分析RMI通信原理"></a>三、从Wireshark抓包分析RMI通信原理</h1><p>在这里直接说明RMI的通信原理，详细的分析流程可以参考<a target="_blank" rel="noopener" href="https://drun1baby.top/2022/07/19/Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E4%B9%8BRMI%E4%B8%93%E9%A2%9801-RMI%E5%9F%BA%E7%A1%80/#0x03-%E4%BB%8E-Wireshark-%E6%8A%93%E5%8C%85%E5%88%86%E6%9E%90-RMI-%E9%80%9A%E4%BF%A1%E5%8E%9F%E7%90%86">从Wireshark抓包分析RMI通信原理</a></p>
+<h1 id="三、从Wireshark抓包分析RMI通信原理"><a href="#三、从Wireshark抓包分析RMI通信原理" class="headerlink" title="三、从Wireshark抓包分析RMI通信原理"></a>三、从Wireshark抓包分析RMI通信原理</h1><p>在这里直接说明RMI的通信原理，详细的分析流程可以参考<a class="link"   target="_blank" rel="noopener" href="https://drun1baby.top/2022/07/19/Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E4%B9%8BRMI%E4%B8%93%E9%A2%9801-RMI%E5%9F%BA%E7%A1%80/#0x03-%E4%BB%8E-Wireshark-%E6%8A%93%E5%8C%85%E5%88%86%E6%9E%90-RMI-%E9%80%9A%E4%BF%A1%E5%8E%9F%E7%90%86" >从Wireshark抓包分析RMI通信原理<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
 <p>在客户端远程调用Java程序的过程中其实建立了两次TCP连接，第一次连接是连接1099端口；第二次连接是由服务端发送给客户端的。</p>
 <ul>
 <li>第一次连接：客户端连接Registry在其中寻找Name为hello的对象，这个对应数据流中的Call消息，然后Registry返回一个序列化的数据，这个就是找到的<code>Name=Hello</code>的对象，这个对应数据流中的ReturnData消息。</li>
 <li>第二次连接：服务端发送给客户端的Call消息客户端反序列化该对象，发现该对象是一个远程对象，地址在<code>ip:port</code>，于是再与这个地址建立TCP连接；在这个新的连接中，才执行真正的远程方法调用，也就是<code>sayHello()</code></li>
 </ul>
 <p>总的来说，RMI Registry就像一个网关，他自己是不会执行远程方法的，但RMI Server可以在上面注册一个Name到对象的绑定关系；RMI Client通过Name像RMI Registry查询，得到这个绑定关系，然后再连接RMI Server。最后，远程方法实际上在RMI Server上调用。</p>
-<p>原理如下图所示：<br><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272051111.png" srcset="/img/loading.gif" lazyload></p>
+<p>原理如下图所示：<br><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272051111.png"
+                     
+                ></p>
 <p>至此，我们可以确定RMI是一个基于序列化的Java远程方法调用机制。</p>
 <h1 id="四、从IDEA断点分析RMI通信原理"><a href="#四、从IDEA断点分析RMI通信原理" class="headerlink" title="四、从IDEA断点分析RMI通信原理"></a>四、从IDEA断点分析RMI通信原理</h1><h2 id="4-1-流程分析总览"><a href="#4-1-流程分析总览" class="headerlink" title="4.1 流程分析总览"></a>4.1 流程分析总览</h2><p>首先RMI有三部分：</p>
 <ol>
@@ -494,44 +776,89 @@
 <li>RMI Client</li>
 </ol>
 <p>如果两两通信就是 3+2+1 &#x3D; 6 个交互流程，还有三个创建过程，一共是九个过程。</p>
-<p>RMI 的工作原理可以大致参考这张图<br><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272059732.png" srcset="/img/loading.gif" lazyload></p>
+<p>RMI 的工作原理可以大致参考这张图<br><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272059732.png"
+                     
+                ></p>
 <h2 id="4-2-创建远程服务"><a href="#4-2-创建远程服务" class="headerlink" title="4.2 创建远程服务"></a>4.2 创建远程服务</h2><blockquote>
 <p>声明：创建远程服务其实并不存在任何漏洞</p>
 </blockquote>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272203150.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272203150.png"
+                     
+                ></p>
 <p>断点打在RMI_Server的创建远程对象上，如上图所示；</p>
 <h3 id="4-2-1-发布远程对象"><a href="#4-2-1-发布远程对象" class="headerlink" title="4.2.1 发布远程对象"></a>4.2.1 发布远程对象</h3><p>开始调试，首先是远程对象的构造函数<code>RemoteObjImpl</code>，现在我们要把它发布到网络上，分析的是<strong>它如何被发布到网络上去的</strong></p>
 <p><code>RemoteObjImpl</code>这个类是继承于<code>UnicastRemoteObject</code>的，所以先会到父类的构造函数，父类的构造函数这里的port传入0，它代表了一个随机端口。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272211894.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272211894.png"
+                     
+                ></p>
 <blockquote>
 <p>这个过程不同于注册中心的1099端口，这是远程服务的。</p>
 </blockquote>
 <p>远程服务这里如果传入的是0，它会被发布到网络上的一个随机端口。继续往下看，先F8到<code>exportObject()</code>，在F7步入进去查看。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plain">public static Remote exportObject(Remote obj, int port) throws RemoteException<br>&#123;<br>    return exportObject(obj, new UnicastServerRef(port));<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">public static Remote exportObject(Remote obj, int port) throws RemoteException</span><br><span class="line">&#123;</span><br><span class="line">    return exportObject(obj, new UnicastServerRef(port));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p><code>exportObject()</code>是一个静态函数，它就是主要负责<strong>将远程服务发布到网络上</strong><br>如何更好的理解<code>exportObject()</code>的作用？<br>如果不继承<code>UnicastRemoteObject</code>这个类的话，可以通过手动调用函数实现相对应的功能。For example：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs plain">public class RemoteObjImpl implements RemoteObj &#123;<br>    public RemoteObjImpl() throws RemoteException &#123;<br>        UnicastRemoteObject.exportObject(this, 0);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">public class RemoteObjImpl implements RemoteObj &#123;</span><br><span class="line">    public RemoteObjImpl() throws RemoteException &#123;</span><br><span class="line">        UnicastRemoteObject.exportObject(this, 0);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>再次回到<code>exportObject()</code>这个静态函数，第一个参数是<code>obj</code>对象，第二个参数是<code>new UnicastServerRef(port)</code>，第二个参数是用来处理网络请求的。<br>继续向里跟进F7，来到<code>UnicastServerRef</code>的构造函数。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272245105.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272245105.png"
+                     
+                ></p>
 <p>在<code>UnicastServerRef</code>的构造函数，我们看到它new了一个LiveRef(port)，它算是一个网络引用的类，继续跟进查看。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272247371.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272247371.png"
+                     
+                ></p>
 <p>先是一个构造函数，在继续跟进this查看</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272248779.png" srcset="/img/loading.gif" lazyload></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plain">public LiveRef(ObjID objID, int port) &#123;<br>    this(objID, TCPEndpoint.getLocalEndpoint(port), true);<br>&#125;<br></code></pre></td></tr></table></figure>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272248779.png"
+                     
+                ></p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">public LiveRef(ObjID objID, int port) &#123;</span><br><span class="line">    this(objID, TCPEndpoint.getLocalEndpoint(port), true);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>第一个参数<code>ID</code>，第三个参数为<code>true</code>，所以我们重点关注一下第二个参数。<br><code>TCPEndpoint</code>是一个网络请求的类，我们可以去看一下它的构造函数，传参进去一个IP与一个端口，也就是说传进入一个IP和一个端口，就可以进行网络请求。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plain">public TCPEndpoint(String host, int port) &#123;<br>    this(host, port, null, null);<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">public TCPEndpoint(String host, int port) &#123;</span><br><span class="line">    this(host, port, null, null);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>继续F7跟进LiveRef的构造函数this里面</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272254583.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272254583.png"
+                     
+                ></p>
 <p>这时候我们可以看一下一些赋值，发现host和port是赋值到了endpoint里面，而endpoint又是被封装在LiveRef里面的，所以记住数据实在LiveRef里面即可，并且这一LiveRef至始至终只存在一个。</p>
 <p>上述即是LiveRef创建的过程，继续F7跟进会再回到之前出现<code>LiveRef(port)</code>的地方</p>
 <hr>
 <p>继续F7跟进super看一看父类<code>UnicastRef</code>，这里就证明整个<strong>创建远程服务</strong>的过程只会存在一个LiveRef。一路F7到一个静态函数<code>exportObject()</code>，后续的操作过程都与<code>exportObject()</code>有关，基本都是再调用它，这一段不是很重要，一路F7就好。直到此处出现Stub</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272306080.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272306080.png"
+                     
+                ></p>
 <p>再服务端创建远程服务这一步居然出现了stub的创建（其实也就是一个代理对象），其实原理是这个样子的，来结合上述我们提到的原理图进行讲解：</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272059732.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272059732.png"
+                     
+                ></p>
 <ul>
 <li>RMI现在Service的地方，也就是服务端创建一个Stub，再把Stub传到RMI Registry中，最后让RMI Client去获取Stub。</li>
 </ul>
@@ -539,112 +866,322 @@
 <p>接着我们研究Stub产生的这一步，先进到createProxy这个方法里面</p>
 </blockquote>
 <p>先进行了基本的复制，然后继续F8往下看，去到判断的地方。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272313298.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272313298.png"
+                     
+                ></p>
 <p>这个判断暂时不用管，后续我们会碰到，那个时候再讲。<br>再往下走，我们可以看到这是很明显的类加载的地方。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272317140.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272317140.png"
+                     
+                ></p>
 <p>第一个参数是AppClassLoader，第二个参数是一个远程接口，第三个参数是调用处理器，调用处理器里面只有一个ref，它也是和之前我们看到的ref是同一个，创建远程服务当中永远只有一个ref，那就是(LiveRef)。</p>
 <p>在此处就把远程服务的动态代理创建好了，如图Stub。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272323567.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272323567.png"
+                     
+                ></p>
 <p>继续F7跟到Target这里，Target这里相当于一个总的封装，将所有用的东西放到Target里面，我们可以进去看一看里面都放了什么。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272326897.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272326897.png"
+                     
+                ></p>
 <p>通过比较ID可以知道在disp、stub中的ref是同一个，且ID值与存储在id中的值相同。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272333677.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409272333677.png"
+                     
+                ></p>
 <p>一路F8，回到之前的Target定义的位置，下一条语句是<code>ref.exportObject(target)</code>，也就是把target这个封装好的对象发布出去。</p>
 <p>F7跟进exportObject查看发布逻辑，跟进到如下图位置</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281032751.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281032751.png"
+                     
+                ></p>
 <p>此处的第一条语句listen()，真正处理网络请求，继续跟进查看逻辑。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281040612.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281040612.png"
+                     
+                ></p>
 <p>跟进之后，可以知道其运行逻辑。<br>先获取了TCPEndpoint，然后到<code>server = ep.newServerSocket();</code>创建了一个新的socket，等待连接，所以之后再Thread里面去做完成连接之后的事儿。</p>
 <p>来到<code>NewServerSocket()</code>函数中可以发现，当listenPort端口等于0的时候，会设置一个默认端口。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281048983.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281048983.png"
+                     
+                ></p>
 <p>下面贴上线程中执行任务的图示</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281111169.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281112774.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281112437.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281111169.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281112774.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281112437.png"
+                     
+                ></p>
 <p>这里就是比较常见的Socket连接请求的处理流程，</p>
 <p>一路执行回到exportObject()中可以发现，target里面的port变量已经被赋值。意味着刚才的<code>NewServerSocet()</code>函数确实已经对port端口进行赋值。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281052844.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281052844.png"
+                     
+                ></p>
 <h3 id="4-2-2-发布完成之后的记录"><a href="#4-2-2-发布完成之后的记录" class="headerlink" title="4.2.2 发布完成之后的记录"></a>4.2.2 发布完成之后的记录</h3><p>其实经过上述的操作之后就已经完成了发布stub，继续向下查看一下记录；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281222342.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281222342.png"
+                     
+                ></p>
 <p>从这里F7跟进内部查看远程服务被记录到什么地方。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281224027.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281224027.png"
+                     
+                ></p>
 <p>第一个语句<code>target.setExportedTransport(this);</code>是一个简单的赋值，可以不看；<br>第二个语句<code>ObjectTable.putTarget(target);</code>继续跟入；前面都是一些简单的赋值语句，调用的put函数</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281532336.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281532336.png"
+                     
+                ></p>
 <p>RMI这里会把所有的信息保存到<strong>两个table</strong>里面，从而形成相应的表进行记录(其实就是一个Map)，应该是可以简单理解为一个日志的。</p>
 <h3 id="4-2-3-创建远程服务小结"><a href="#4-2-3-创建远程服务小结" class="headerlink" title="4.2.3 创建远程服务小结"></a>4.2.3 创建远程服务小结</h3><p>从个人理解的角度来说，发布远程对象，就是通过<code>exportObject()</code>指定到发布的IP与端口，端口为随机端口。</p>
 <p>至始至终复杂的地方其实都是再赋值，创建类、进行各种各样的封装，真正实现功能的代码还是比较短的，即<code>listen()</code>；以及创建线程开始执行监听；</p>
 <p>还有一个过程就是发布完成之后的记录，类似于日志，这些记录时保存到静态的HashMap当中。</p>
 <p>创建远程服务这部分的内容基本就是这样，事实上并不存在漏洞；</p>
 <h2 id="4-3-创建注册中心-绑定"><a href="#4-3-创建注册中心-绑定" class="headerlink" title="4.3 创建注册中心+绑定"></a>4.3 创建注册中心+绑定</h2><p>创建注册中心与服务端是独立的，所以谁先谁后其实没有什么关系，本质上都是一整个东西；断点打在<code>Registry registry = LocateRegistry.createRegistry(1099);</code></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281546410.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281546410.png"
+                     
+                ></p>
 <h3 id="4-3-1-创建注册中心"><a href="#4-3-1-创建注册中心" class="headerlink" title="4.3.1 创建注册中心"></a>4.3.1 创建注册中心</h3><p>首先从断点<code>createRegistry()</code>函数中通过F7跟进函数内部查看其详细内容。第一步是创建一个<code>RegistryImpl</code>对象，继续跟进到<code>RegistryImpl</code>构造当中。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281553692.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281553692.png"
+                     
+                ></p>
 <p>在这个构造函数当中，首先会判断传入的端口<code>port</code>是否已经是注册中心的端口以及进行一系列的安全检查判断（不重要）。继续F8往下走……</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281558454.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281558454.png"
+                     
+                ></p>
 <p>可以发现其创建了一个LiveRef对象，id参数值不明，但是port是我们的注册中心端口1099；并且创建了一个<code>UnicastServerRef</code>对象，这段代码和我们么那上面讲的<font style="background-color:#f3bb2f;">创建远程对象</font>比较类似，可以继续跟进查看一下<code>setup()</code>函数</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281601598.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281601598.png"
+                     
+                ></p>
 <p>发现其实跟创建远程对象的原理相似，先赋值，然后再进行<code>exportObject()</code>方法的调用。</p>
 <blockquote>
 <p>区别在于<code>第三个参数的不同</code><br>创建远程对象中为<code>true</code>，代表创建一个临时对象；<br>创建注册中心中为<code>false</code>，代表创建注册一个永久对象；</p>
 </blockquote>
 <p>然后再通过F7跟进<code>exportObject()</code>函数查看一下函数的实现细节；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281606090.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281606090.png"
+                     
+                ></p>
 <p>发现其实跟发布远程对象中的<code>exportObject()</code>差不多，来到创建Stub的阶段；继续跟进Stub的详细创建的过程中<code>createProxy()</code>；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281612066.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281612066.png"
+                     
+                ></p>
 <p>Stub创建过程中的判断与创建远程对象服务中存在差异，就是就在于<code>stubClassExists()</code>判断的存在，继续跟进该判断函数中</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281615450.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281615450.png"
+                     
+                ></p>
 <p>我们看到这个地方，是判断是否能获取到 <code>RegistryImpl_Stub</code> 这个类，换句话说，也就是若 <code>RegistryImpl_Stub</code> 这个类存在，则返回 True，反之 False。我们可以找到 <code>RegistryImpl_Stub</code> 这个类是存在的。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281629923.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281629591.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281629923.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281629591.png"
+                     
+                ></p>
 <p>对比<strong>发布远程对象</strong>那个步骤，创建注册中心是走进到 <code>createStub(remoteClass, clientRef);</code> 进去的，而<strong>发布远程对象</strong>则是直接创建动态代理的。继续F7跟入<code>createStub()</code>中</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281630045.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281630045.png"
+                     
+                ></p>
 <p>直接通过反射调用构造函数创建对象，里面放置的内容即ref。一路F8执行代码来到</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281634689.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281634689.png"
+                     
+                ></p>
 <p>如果服务端是定义好的，就调用<code>setSkeleton()</code>方法，跟进去</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281637452.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281637452.png"
+                     
+                ></p>
 <p>存在一个<code>createSkeleton()</code>方法，从函数名可以看出是用来创建<code>Skeleton</code>的。在RMI原理流程图中，Skeleton是作为服务端的代理使用的。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281641472.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281641472.png"
+                     
+                ></p>
 <p>查看一下<code>createSkeleton()</code>函数源码，发现<code>Skeleton</code>是用<code>forName()</code>的方式创建的，如图。继续F8执行，来到下图</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281644399.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281644399.png"
+                     
+                ></p>
 <p>发现此处比发布远程服务对象多了<code>skel</code>，又到了Target的位置，Target部分的作用与发布远程服务的作用一致，用于存储封装数据；接下来的<code>exportObject()</code>的作用基本与前面分析的一致。<code>listen()</code>线程监听等待接收<code>socket</code>连接。F7跟进后，再次来到这个位置即可</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281655103.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281655103.png"
+                     
+                ></p>
 <p>继续F8到<code>super.exportObject(target);</code>然后F7跟进查看相关内容即可；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281657498.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281657498.png"
+                     
+                ></p>
 <p>这里存在一个<code>putTarget()</code>方法，它会将target的数据封装并放进去。继续F7跟进查看；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281659359.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202409281659359.png"
+                     
+                ></p>
 <p>执行的代码基本上与创建远程服务一致，但是还需要详细查看一下封装了哪些数据。</p>
-<h3 id="4-3-2-查看封装了哪些数据进去"><a href="#4-3-2-查看封装了哪些数据进去" class="headerlink" title="4.3.2 查看封装了哪些数据进去"></a>4.3.2 查看封装了哪些数据进去</h3><p>查看 static 中的数据，点开 <code>objTable</code> 中查看三个 Target，我们逐个分析一下，分析的话主要还是看 ref<br><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071015529.png" srcset="/img/loading.gif" lazyload></p>
+<h3 id="4-3-2-查看封装了哪些数据进去"><a href="#4-3-2-查看封装了哪些数据进去" class="headerlink" title="4.3.2 查看封装了哪些数据进去"></a>4.3.2 查看封装了哪些数据进去</h3><p>查看 static 中的数据，点开 <code>objTable</code> 中查看三个 Target，我们逐个分析一下，分析的话主要还是看 ref<br><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071015529.png"
+                     
+                ></p>
 <p>我们现在可以关注到这里总共有三个Target，我们逐一分析其中存储的内容；</p>
 <ul>
 <li>Target@844</li>
 </ul>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071018294.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071018294.png"
+                     
+                ></p>
 <p>可以知道这是DGCImpl_Stub，是分布式垃圾回收的一个对象；它并不是我们刚才创建的。这个东西挺重要的。</p>
 <ul>
 <li>Target@789</li>
 </ul>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202412062250824.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202412062250824.png"
+                     
+                ></p>
 <p>可以发现这里存储的是<code>$proxy</code>对象，具体信息如上图所示；</p>
 <ul>
 <li>Target@880</li>
 </ul>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071022939.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071022939.png"
+                     
+                ></p>
 <p>可以发现这个target中应该是存储了我们创建的服务中心信息，包括监听端口等等；</p>
 <h3 id="4-3-3-绑定"><a href="#4-3-3-绑定" class="headerlink" title="4.3.3 绑定"></a>4.3.3 绑定</h3><blockquote>
 <p>现在来到了RMI服务端的最后一步，也就是bind绑定操作；</p>
 </blockquote>
 <p>下断点在绑定语句进行调试分析；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071031116.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071031116.png"
+                     
+                ></p>
 <p>这里可能不能直接通过F7跟进，可以找到<code>RegistryImpl#bind()</code>下一个断点进来，通过F7跟进，来到<code>bind()</code>方法的具体实现</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071030167.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071030167.png"
+                     
+                ></p>
 <p>继续F7根据到检查函数<code>checkAccess()</code>的具体实现</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071033962.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071033962.png"
+                     
+                ></p>
 <p>F8执行跳出该函数，回到<code>bind()</code>函数中</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071034195.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071034195.png"
+                     
+                ></p>
 <p>此处开始检查bindings 是否已经存在了相应名称的绑定，如果bindings中已经存在相应名称的绑定就抛出异常。其实 bindings 就是一个 HashTable。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071035306.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071035306.png"
+                     
+                ></p>
 <p>继续F8执行，来到<code>bindings.put(name, obj);</code>中，</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071037179.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071037179.png"
+                     
+                ></p>
 <p>其实就是将服务端代理放进去（这里的调试经过了两次启动，与上面分析的代理端口不一致），到这里，绑定的过程就结束了，其实就是把上面创建的代理和相应的名称放入bindings这个hashtable中而已；</p>
 <h3 id="4-3-4-创建注册中心和绑定小结"><a href="#4-3-4-创建注册中心和绑定小结" class="headerlink" title="4.3.4 创建注册中心和绑定小结"></a>4.3.4 创建注册中心和绑定小结</h3><ul>
 <li>注册中心的创建过程和发布远程对象比较相似，只不是注册中心是创建一个持久对象，该持久对象就是注册中心；</li>
@@ -654,40 +1191,95 @@
 <p>这里不存在任意漏洞，为了深入理解RMI，还是进行调试一下；</p>
 </blockquote>
 <p>对客户端连接请求下断点进行调试；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071046056.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071046056.png"
+                     
+                ></p>
 <p>直接F7跟进<code>getRegistry()</code>方法中，查看具体的实现方法；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071048367.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071049989.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071048367.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071049989.png"
+                     
+                ></p>
 <p>来到此处后，我们继续F8执行，来到<code>LiveRef</code>定义与赋值这里；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071049819.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071049819.png"
+                     
+                ></p>
 <p>又看到了比较熟悉的流程，创建liveRef，再创建ref；其实本质上与注册中心和远程服务类似；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071052909.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071052909.png"
+                     
+                ></p>
 <p>这里创建的是我们请求连接的ip地址和port端口的liveRef和ref，然后再<code>creatProxy()</code>；<br>通过提供的IP地址和端口就获取到了注册中心的Stub，然后继续进行下一步的查找远程对象；</p>
 <h3 id="4-4-2-查找远程对象"><a href="#4-4-2-查找远程对象" class="headerlink" title="4.4.2 查找远程对象"></a>4.4.2 查找远程对象</h3><blockquote>
 <p>存在漏洞</p>
 </blockquote>
 <p>由于之前返回的对象是<code>RegistryImpl_Stub</code>类型，调用的对象应该在<code>RegistryImpl_Stub</code>类中的lookup方法</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071106531.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071106531.png"
+                     
+                ></p>
 <p>因为对应的 Java 编译过的 class 文件是 1.1 的版本，无法进行打断点，所以会直接跳到其他地方去，比如此处。直接硬分析！</p>
 <p>首先就是我们调用lookup的时候传入了一个String类型的参数<code>remoteObj</code>，对应的就是方法中的形参<code>var1</code>；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071111163.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071111163.png"
+                     
+                ></p>
 <p>可以知道我们传入的数据经过了序列化在进行传入。后续注册中心也会经过反序列化读出数据；</p>
 <p>接着下一步，我们看到 <code>super.ref.invoke(var2);</code>，super 就是父类，也就是我们之前说的 <code>UnicastRef</code> 这个类。这里的 <code>invoke()</code> 方法是类似于激活的方法，<code>invoke()</code> 方法里面会调用 <code>call.executeCall()</code>，它是真正处理网络请求的方法，也就是客户端的网络请求都是通过这个方法实现的。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071114582.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071114582.png"
+                     
+                ></p>
 <blockquote>
 <p>这个方法后续再细讲，先看整个代码运行的逻辑。</p>
 </blockquote>
 <p>我们的逻辑现在是从 <code>invoke()</code> —&gt; <code>call.executeCall()</code> —&gt; <code>out.getDGCAckHandler()</code>，到 <code>out.getDGCAckHandler()</code> 这个地方的时候，是 try 打头的，这里它有一个异常存在潜在攻击的可能性，如图，中间省略了部分代码。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071118965.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071118965.png"
+                     
+                ></p>
 <p>分析<code>in</code>变量的赋值；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071118912.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071118912.png"
+                     
+                ></p>
 <p>不难理解，in 就是数据流里面的东西。这里获取异常的本意应该是在报错的时候把一整个信息都拿出来，这样会更清晰一点，但是这里就出问题了（如果一个注册中心返回一个恶意的对象，客户端进行反序列化，这就会导致漏洞。）这里的漏洞相比于其他漏洞更为隐蔽。</p>
 <blockquote>
 <p>也就是说，只要调用 <code>invoke()</code>，就会导致漏洞。RMI 在设计之初就并未考虑到这个问题，导致客户端都是易受攻击的。</p>
 <p>上述就是注册中心与客户端进行交互时会产生的攻击。</p>
 </blockquote>
 <p>我们这里继续 f8，看一下到最后一步的时候获取到了什么数据。简单来说就是获取到了 RemoteObj 这个动态代理，其中包含一个 ref。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071124892.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071124892.png"
+                     
+                ></p>
 <h3 id="4-4-3-总结"><a href="#4-4-3-总结" class="headerlink" title="4.4.3 总结"></a>4.4.3 总结</h3><ul>
 <li>获取注册中心</li>
 </ul>
@@ -704,25 +1296,60 @@
 <p>这里如果 Debug 有问题的话，可以先在 <code>RemoteObjectInvocationHandler</code> 类下的 <code>invoke()</code> 方法的 if 判断里面打个断点，这样才能走进去。调试开始</p>
 <blockquote>
 <p>报错：跳过的断点在java. rmi. server. RemoteObjectInvocationHandler:165, 因为它发生在调试器评估中 排除故障指南</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071303765.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071303765.png"
+                     
+                ></p>
 <p>算了，这里我硬看了！不调试了</p>
 </blockquote>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071312276.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071312276.png"
+                     
+                ></p>
 <p>首先经过一串的if判断，都是关于抛出异常的，直接跳过，不影响最后的理解。知道尾部的<code>invokeRemoteMethod(proxy, method, args);</code>，跟进；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071315849.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071315849.png"
+                     
+                ></p>
 <p>来到该函数中在继续查看相应的内容，继续跟进，由于ref是<code>UnicastRef</code>，因此我们需要跟进<code>UnicastRef#invoke()</code>；</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br></pre></td><td class="code"><pre><code class="hljs plain">public Object invoke(Remote obj,<br>                     Method method,<br>                     Object[] params,<br>                     long opnum)<br>    throws Exception<br>&#123;<br>    if (clientRefLog.isLoggable(Log.VERBOSE)) &#123;<br>        clientRefLog.log(Log.VERBOSE, &quot;method: &quot; + method);<br>    &#125;<br><br>    if (clientCallLog.isLoggable(Log.VERBOSE)) &#123;<br>        logClientCall(obj, method);<br>    &#125;<br><br>    Connection conn = ref.getChannel().newConnection();<br>    RemoteCall call = null;<br>    boolean reuse = true;<br><br>    /* If the call connection is &quot;reused&quot; early, remember not to<br>     * reuse again.<br>     */<br>    boolean alreadyFreed = false;<br><br>    try &#123;<br>        if (clientRefLog.isLoggable(Log.VERBOSE)) &#123;<br>            clientRefLog.log(Log.VERBOSE, &quot;opnum = &quot; + opnum);<br>        &#125;<br><br>        // create call context<br>        call = new StreamRemoteCall(conn, ref.getObjID(), -1, opnum);<br><br>        // marshal parameters<br>        try &#123;<br>            ObjectOutput out = call.getOutputStream();<br>            marshalCustomCallData(out);<br>            Class&lt;?&gt;[] types = method.getParameterTypes();<br>            for (int i = 0; i &lt; types.length; i++) &#123;<br>                marshalValue(types[i], params[i], out);<br>            &#125;<br>        &#125; catch (IOException e) &#123;<br>            clientRefLog.log(Log.BRIEF,<br>                &quot;IOException marshalling arguments: &quot;, e);<br>            throw new MarshalException(&quot;error marshalling arguments&quot;, e);<br>        &#125;<br><br>        // unmarshal return<br>        call.executeCall();<br><br>        try &#123;<br>            Class&lt;?&gt; rtype = method.getReturnType();<br>            if (rtype == void.class)<br>                return null;<br>            ObjectInput in = call.getInputStream();<br><br>            /* StreamRemoteCall.done() does not actually make use<br>             * of conn, therefore it is safe to reuse this<br>             * connection before the dirty call is sent for<br>             * registered refs.<br>             */<br>            Object returnValue = unmarshalValue(rtype, in);<br><br>            /* we are freeing the connection now, do not free<br>             * again or reuse.<br>             */<br>            alreadyFreed = true;<br><br>            /* if we got to this point, reuse must have been true. */<br>            clientRefLog.log(Log.BRIEF, &quot;free connection (reuse = true)&quot;);<br><br>            /* Free the call&#x27;s connection early. */<br>            ref.getChannel().free(conn, true);<br><br>            return returnValue;<br><br>        &#125; catch (IOException e) &#123;<br>            clientRefLog.log(Log.BRIEF,<br>                             &quot;IOException unmarshalling return: &quot;, e);<br>            throw new UnmarshalException(&quot;error unmarshalling return&quot;, e);<br>        &#125; catch (ClassNotFoundException e) &#123;<br>            clientRefLog.log(Log.BRIEF,<br>                &quot;ClassNotFoundException unmarshalling return: &quot;, e);<br><br>            throw new UnmarshalException(&quot;error unmarshalling return&quot;, e);<br>        &#125; finally &#123;<br>            try &#123;<br>                call.done();<br>            &#125; catch (IOException e) &#123;<br>                /* WARNING: If the conn has been reused early,<br>                 * then it is too late to recover from thrown<br>                 * IOExceptions caught here. This code is relying<br>                 * on StreamRemoteCall.done() not actually<br>                 * throwing IOExceptions.<br>                 */<br>                reuse = false;<br>            &#125;<br>        &#125;<br><br>    &#125; catch (RuntimeException e) &#123;<br>        /*<br>         * Need to distinguish between client (generated by the<br>         * invoke method itself) and server RuntimeExceptions.<br>         * Client side RuntimeExceptions are likely to have<br>         * corrupted the call connection and those from the server<br>         * are not likely to have done so.  If the exception came<br>         * from the server the call connection should be reused.<br>         */<br>        if ((call == null) ||<br>            (((StreamRemoteCall) call).getServerException() != e))<br>        &#123;<br>            reuse = false;<br>        &#125;<br>        throw e;<br><br>    &#125; catch (RemoteException e) &#123;<br>        /*<br>         * Some failure during call; assume connection cannot<br>         * be reused.  Must assume failure even if ServerException<br>         * or ServerError occurs since these failures can happen<br>         * during parameter deserialization which would leave<br>         * the connection in a corrupted state.<br>         */<br>        reuse = false;<br>        throw e;<br><br>    &#125; catch (Error e) &#123;<br>        /* If errors occurred, the connection is most likely not<br>         *  reusable.<br>         */<br>        reuse = false;<br>        throw e;<br><br>    &#125; finally &#123;<br><br>        /* alreadyFreed ensures that we do not log a reuse that<br>         * may have already happened.<br>         */<br>        if (!alreadyFreed) &#123;<br>            if (clientRefLog.isLoggable(Log.BRIEF)) &#123;<br>                clientRefLog.log(Log.BRIEF, &quot;free connection (reuse = &quot; +<br>                                       reuse + &quot;)&quot;);<br>            &#125;<br>            ref.getChannel().free(conn, reuse);<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br></pre></td><td class="code"><pre><span class="line">public Object invoke(Remote obj,</span><br><span class="line">                     Method method,</span><br><span class="line">                     Object[] params,</span><br><span class="line">                     long opnum)</span><br><span class="line">    throws Exception</span><br><span class="line">&#123;</span><br><span class="line">    if (clientRefLog.isLoggable(Log.VERBOSE)) &#123;</span><br><span class="line">        clientRefLog.log(Log.VERBOSE, &quot;method: &quot; + method);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    if (clientCallLog.isLoggable(Log.VERBOSE)) &#123;</span><br><span class="line">        logClientCall(obj, method);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    Connection conn = ref.getChannel().newConnection();</span><br><span class="line">    RemoteCall call = null;</span><br><span class="line">    boolean reuse = true;</span><br><span class="line"></span><br><span class="line">    /* If the call connection is &quot;reused&quot; early, remember not to</span><br><span class="line">     * reuse again.</span><br><span class="line">     */</span><br><span class="line">    boolean alreadyFreed = false;</span><br><span class="line"></span><br><span class="line">    try &#123;</span><br><span class="line">        if (clientRefLog.isLoggable(Log.VERBOSE)) &#123;</span><br><span class="line">            clientRefLog.log(Log.VERBOSE, &quot;opnum = &quot; + opnum);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        // create call context</span><br><span class="line">        call = new StreamRemoteCall(conn, ref.getObjID(), -1, opnum);</span><br><span class="line"></span><br><span class="line">        // marshal parameters</span><br><span class="line">        try &#123;</span><br><span class="line">            ObjectOutput out = call.getOutputStream();</span><br><span class="line">            marshalCustomCallData(out);</span><br><span class="line">            Class&lt;?&gt;[] types = method.getParameterTypes();</span><br><span class="line">            for (int i = 0; i &lt; types.length; i++) &#123;</span><br><span class="line">                marshalValue(types[i], params[i], out);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125; catch (IOException e) &#123;</span><br><span class="line">            clientRefLog.log(Log.BRIEF,</span><br><span class="line">                &quot;IOException marshalling arguments: &quot;, e);</span><br><span class="line">            throw new MarshalException(&quot;error marshalling arguments&quot;, e);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        // unmarshal return</span><br><span class="line">        call.executeCall();</span><br><span class="line"></span><br><span class="line">        try &#123;</span><br><span class="line">            Class&lt;?&gt; rtype = method.getReturnType();</span><br><span class="line">            if (rtype == void.class)</span><br><span class="line">                return null;</span><br><span class="line">            ObjectInput in = call.getInputStream();</span><br><span class="line"></span><br><span class="line">            /* StreamRemoteCall.done() does not actually make use</span><br><span class="line">             * of conn, therefore it is safe to reuse this</span><br><span class="line">             * connection before the dirty call is sent for</span><br><span class="line">             * registered refs.</span><br><span class="line">             */</span><br><span class="line">            Object returnValue = unmarshalValue(rtype, in);</span><br><span class="line"></span><br><span class="line">            /* we are freeing the connection now, do not free</span><br><span class="line">             * again or reuse.</span><br><span class="line">             */</span><br><span class="line">            alreadyFreed = true;</span><br><span class="line"></span><br><span class="line">            /* if we got to this point, reuse must have been true. */</span><br><span class="line">            clientRefLog.log(Log.BRIEF, &quot;free connection (reuse = true)&quot;);</span><br><span class="line"></span><br><span class="line">            /* Free the call&#x27;s connection early. */</span><br><span class="line">            ref.getChannel().free(conn, true);</span><br><span class="line"></span><br><span class="line">            return returnValue;</span><br><span class="line"></span><br><span class="line">        &#125; catch (IOException e) &#123;</span><br><span class="line">            clientRefLog.log(Log.BRIEF,</span><br><span class="line">                             &quot;IOException unmarshalling return: &quot;, e);</span><br><span class="line">            throw new UnmarshalException(&quot;error unmarshalling return&quot;, e);</span><br><span class="line">        &#125; catch (ClassNotFoundException e) &#123;</span><br><span class="line">            clientRefLog.log(Log.BRIEF,</span><br><span class="line">                &quot;ClassNotFoundException unmarshalling return: &quot;, e);</span><br><span class="line"></span><br><span class="line">            throw new UnmarshalException(&quot;error unmarshalling return&quot;, e);</span><br><span class="line">        &#125; finally &#123;</span><br><span class="line">            try &#123;</span><br><span class="line">                call.done();</span><br><span class="line">            &#125; catch (IOException e) &#123;</span><br><span class="line">                /* WARNING: If the conn has been reused early,</span><br><span class="line">                 * then it is too late to recover from thrown</span><br><span class="line">                 * IOExceptions caught here. This code is relying</span><br><span class="line">                 * on StreamRemoteCall.done() not actually</span><br><span class="line">                 * throwing IOExceptions.</span><br><span class="line">                 */</span><br><span class="line">                reuse = false;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">    &#125; catch (RuntimeException e) &#123;</span><br><span class="line">        /*</span><br><span class="line">         * Need to distinguish between client (generated by the</span><br><span class="line">         * invoke method itself) and server RuntimeExceptions.</span><br><span class="line">         * Client side RuntimeExceptions are likely to have</span><br><span class="line">         * corrupted the call connection and those from the server</span><br><span class="line">         * are not likely to have done so.  If the exception came</span><br><span class="line">         * from the server the call connection should be reused.</span><br><span class="line">         */</span><br><span class="line">        if ((call == null) ||</span><br><span class="line">            (((StreamRemoteCall) call).getServerException() != e))</span><br><span class="line">        &#123;</span><br><span class="line">            reuse = false;</span><br><span class="line">        &#125;</span><br><span class="line">        throw e;</span><br><span class="line"></span><br><span class="line">    &#125; catch (RemoteException e) &#123;</span><br><span class="line">        /*</span><br><span class="line">         * Some failure during call; assume connection cannot</span><br><span class="line">         * be reused.  Must assume failure even if ServerException</span><br><span class="line">         * or ServerError occurs since these failures can happen</span><br><span class="line">         * during parameter deserialization which would leave</span><br><span class="line">         * the connection in a corrupted state.</span><br><span class="line">         */</span><br><span class="line">        reuse = false;</span><br><span class="line">        throw e;</span><br><span class="line"></span><br><span class="line">    &#125; catch (Error e) &#123;</span><br><span class="line">        /* If errors occurred, the connection is most likely not</span><br><span class="line">         *  reusable.</span><br><span class="line">         */</span><br><span class="line">        reuse = false;</span><br><span class="line">        throw e;</span><br><span class="line"></span><br><span class="line">    &#125; finally &#123;</span><br><span class="line"></span><br><span class="line">        /* alreadyFreed ensures that we do not log a reuse that</span><br><span class="line">         * may have already happened.</span><br><span class="line">         */</span><br><span class="line">        if (!alreadyFreed) &#123;</span><br><span class="line">            if (clientRefLog.isLoggable(Log.BRIEF)) &#123;</span><br><span class="line">                clientRefLog.log(Log.BRIEF, &quot;free connection (reuse = &quot; +</span><br><span class="line">                                       reuse + &quot;)&quot;);</span><br><span class="line">            &#125;</span><br><span class="line">            ref.getChannel().free(conn, reuse);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>这方法真长啊！这是一个重载的方法，这个重载的 <code>invoke</code> 方法作用是创建了一个连接，和之前也比较类似。我们可以看一下它具体的逻辑实现。</p>
 <p>在该方法中存在一个 <code>marshalValue()</code> 方法。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071319975.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071321017.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071319975.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071321017.png"
+                     
+                ></p>
 <p>它会序列化一个值，这个值其实就是我们传进的参数 <code>hello</code>，它的逻辑如图。判断一堆类型，之后再进行序列化。</p>
 <p>继续往后看刚才的<code>invoke()</code>方法我们看到一个注释 <code>// unmarshal return</code>，后面接的是 <code>call.executeCall()</code>，之前我们也看到了这个方法，也就是说只要 RMI 处理网络请求，就一定会执行到这个方法，这里是存在危险的，原理上面已经代码跟过一遍了 ~</p>
 <p>继续往后看！</p>
 <p>这里有一个 <code>unmarshalValueSee</code> 的方法，因为现在我们传进去的类型是 String，不符合上面的一系列类型，这里会进行反序列化的操作，把这个数据读回来，这里是存在入口类的攻击点的。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071323060.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410102308199.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410071323060.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410102308199.png"
+                     
+                ></p>
 <p>这里的in数据其实就是执行完毕远程函数后的输出结果；</p>
 <h3 id="4-5-2-总结"><a href="#4-5-2-总结" class="headerlink" title="4.5.2 总结"></a>4.5.2 总结</h3><ul>
 <li>在注册中心 –&gt; 服务端这里，查找远程对象的时候是存在攻击的。</li>
@@ -735,19 +1362,49 @@
 </ul>
 <p>分为三步走，先获取注册中心，再查找远程对象，查找远程对象这里获取到了一个 ref，最后客户端发出请求，与服务端建立连接，进行通信。</p>
 <h2 id="4-6-客户端发起请求，注册中心如何处理"><a href="#4-6-客户端发起请求，注册中心如何处理" class="headerlink" title="4.6 客户端发起请求，注册中心如何处理"></a>4.6 客户端发起请求，注册中心如何处理</h2><h3 id="4-6-1-注册中心处理分析"><a href="#4-6-1-注册中心处理分析" class="headerlink" title="4.6.1 注册中心处理分析"></a>4.6.1 注册中心处理分析</h3><p>先说说断点怎么打，因为客户端那里，我们操作的是 Stub，服务端这边操作的是 Skel。在有了 Skel 之后应当是存在 Target 里面的，所以我们的断点打到处理 Target 的地方。断点位置如图</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072221399.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072221399.png"
+                     
+                ></p>
 <p>先点 Server 的 Debug，再跑 Client 就可以了，成功的打断点如上图；F8往下执行，查看target中包含了什么内容；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072224114.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072224114.png"
+                     
+                ></p>
 <p>可以发现target中包含了一个stub，stub中有一个ref，对应的IP和port为注册中心监听端口；继续向下执行；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072226786.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072226786.png"
+                     
+                ></p>
 <p><code>final Dispatcher disp = target.getDispatcher();</code>将target中的disp取出放到disp中，其中disp中包含了<code>skel</code>和<code>ref</code>等内容；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072228802.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072228802.png"
+                     
+                ></p>
 <p>继续往下走，它会调用 disp 的 dispatch 方法，我们跳进去看一下 <code>disp.dispatch()</code></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072231075.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072231075.png"
+                     
+                ></p>
 <p>继续走，我们目前的 <code>skel</code> 不为 null，会到 <code>oldDispatch()</code> 这里，跟进。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072232705.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072232705.png"
+                     
+                ></p>
 <p>继续执行到410行的<code>skel.dispatch(obj, call, op, hash);</code>，这里无法继续跟进了，因为具体的方法实现在<code>RegistryImpl_Skel#dispatch()</code>无法下断点跟进；<br><font style="background-color:#f3bb2f;">下面就是 </font><code>skel.dispatch()</code><font style="background-color:#f3bb2f;"> 的过程了，这里才是重点，这里就是很多师傅文章里面会提到的 客户端打注册中心 的攻击方式。</font></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br></pre></td><td class="code"><pre><code class="hljs plain">public void dispatch(Remote var1, RemoteCall var2, int var3, long var4) throws Exception &#123;<br>        if (var4 != 4905912898345647071L) &#123;<br>            throw new SkeletonMismatchException(&quot;interface hash mismatch&quot;);<br>        &#125; else &#123;<br>            RegistryImpl var6 = (RegistryImpl)var1;<br>            String var7;<br>            Remote var8;<br>            ObjectInput var10;<br>            ObjectInput var11;<br>            switch (var3) &#123;<br>                case 0:<br>                    try &#123;<br>                        var11 = var2.getInputStream();<br>                        var7 = (String)var11.readObject();<br>                        var8 = (Remote)var11.readObject();<br>                    &#125; catch (IOException var94) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var94);<br>                    &#125; catch (ClassNotFoundException var95) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var95);<br>                    &#125; finally &#123;<br>                        var2.releaseInputStream();<br>                    &#125;<br><br>                    var6.bind(var7, var8);<br><br>                    try &#123;<br>                        var2.getResultStream(true);<br>                        break;<br>                    &#125; catch (IOException var93) &#123;<br>                        throw new MarshalException(&quot;error marshalling return&quot;, var93);<br>                    &#125;<br>                case 1:<br>                    var2.releaseInputStream();<br>                    String[] var97 = var6.list();<br><br>                    try &#123;<br>                        ObjectOutput var98 = var2.getResultStream(true);<br>                        var98.writeObject(var97);<br>                        break;<br>                    &#125; catch (IOException var92) &#123;<br>                        throw new MarshalException(&quot;error marshalling return&quot;, var92);<br>                    &#125;<br>                case 2:<br>                    try &#123;<br>                        var10 = var2.getInputStream();<br>                        var7 = (String)var10.readObject();<br>                    &#125; catch (IOException var89) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var89);<br>                    &#125; catch (ClassNotFoundException var90) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var90);<br>                    &#125; finally &#123;<br>                        var2.releaseInputStream();<br>                    &#125;<br><br>                    var8 = var6.lookup(var7);<br><br>                    try &#123;<br>                        ObjectOutput var9 = var2.getResultStream(true);<br>                        var9.writeObject(var8);<br>                        break;<br>                    &#125; catch (IOException var88) &#123;<br>                        throw new MarshalException(&quot;error marshalling return&quot;, var88);<br>                    &#125;<br>                case 3:<br>                    try &#123;<br>                        var11 = var2.getInputStream();<br>                        var7 = (String)var11.readObject();<br>                        var8 = (Remote)var11.readObject();<br>                    &#125; catch (IOException var85) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var85);<br>                    &#125; catch (ClassNotFoundException var86) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var86);<br>                    &#125; finally &#123;<br>                        var2.releaseInputStream();<br>                    &#125;<br><br>                    var6.rebind(var7, var8);<br><br>                    try &#123;<br>                        var2.getResultStream(true);<br>                        break;<br>                    &#125; catch (IOException var84) &#123;<br>                        throw new MarshalException(&quot;error marshalling return&quot;, var84);<br>                    &#125;<br>                case 4:<br>                    try &#123;<br>                        var10 = var2.getInputStream();<br>                        var7 = (String)var10.readObject();<br>                    &#125; catch (IOException var81) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var81);<br>                    &#125; catch (ClassNotFoundException var82) &#123;<br>                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var82);<br>                    &#125; finally &#123;<br>                        var2.releaseInputStream();<br>                    &#125;<br><br>                    var6.unbind(var7);<br><br>                    try &#123;<br>                        var2.getResultStream(true);<br>                        break;<br>                    &#125; catch (IOException var80) &#123;<br>                        throw new MarshalException(&quot;error marshalling return&quot;, var80);<br>                    &#125;<br>                default:<br>                    throw new UnmarshalException(&quot;invalid method number&quot;);<br>            &#125;<br><br>        &#125;<br>    &#125;<br></code></pre></td></tr></table></figure>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br></pre></td><td class="code"><pre><span class="line">public void dispatch(Remote var1, RemoteCall var2, int var3, long var4) throws Exception &#123;</span><br><span class="line">        if (var4 != 4905912898345647071L) &#123;</span><br><span class="line">            throw new SkeletonMismatchException(&quot;interface hash mismatch&quot;);</span><br><span class="line">        &#125; else &#123;</span><br><span class="line">            RegistryImpl var6 = (RegistryImpl)var1;</span><br><span class="line">            String var7;</span><br><span class="line">            Remote var8;</span><br><span class="line">            ObjectInput var10;</span><br><span class="line">            ObjectInput var11;</span><br><span class="line">            switch (var3) &#123;</span><br><span class="line">                case 0:</span><br><span class="line">                    try &#123;</span><br><span class="line">                        var11 = var2.getInputStream();</span><br><span class="line">                        var7 = (String)var11.readObject();</span><br><span class="line">                        var8 = (Remote)var11.readObject();</span><br><span class="line">                    &#125; catch (IOException var94) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var94);</span><br><span class="line">                    &#125; catch (ClassNotFoundException var95) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var95);</span><br><span class="line">                    &#125; finally &#123;</span><br><span class="line">                        var2.releaseInputStream();</span><br><span class="line">                    &#125;</span><br><span class="line"></span><br><span class="line">                    var6.bind(var7, var8);</span><br><span class="line"></span><br><span class="line">                    try &#123;</span><br><span class="line">                        var2.getResultStream(true);</span><br><span class="line">                        break;</span><br><span class="line">                    &#125; catch (IOException var93) &#123;</span><br><span class="line">                        throw new MarshalException(&quot;error marshalling return&quot;, var93);</span><br><span class="line">                    &#125;</span><br><span class="line">                case 1:</span><br><span class="line">                    var2.releaseInputStream();</span><br><span class="line">                    String[] var97 = var6.list();</span><br><span class="line"></span><br><span class="line">                    try &#123;</span><br><span class="line">                        ObjectOutput var98 = var2.getResultStream(true);</span><br><span class="line">                        var98.writeObject(var97);</span><br><span class="line">                        break;</span><br><span class="line">                    &#125; catch (IOException var92) &#123;</span><br><span class="line">                        throw new MarshalException(&quot;error marshalling return&quot;, var92);</span><br><span class="line">                    &#125;</span><br><span class="line">                case 2:</span><br><span class="line">                    try &#123;</span><br><span class="line">                        var10 = var2.getInputStream();</span><br><span class="line">                        var7 = (String)var10.readObject();</span><br><span class="line">                    &#125; catch (IOException var89) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var89);</span><br><span class="line">                    &#125; catch (ClassNotFoundException var90) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var90);</span><br><span class="line">                    &#125; finally &#123;</span><br><span class="line">                        var2.releaseInputStream();</span><br><span class="line">                    &#125;</span><br><span class="line"></span><br><span class="line">                    var8 = var6.lookup(var7);</span><br><span class="line"></span><br><span class="line">                    try &#123;</span><br><span class="line">                        ObjectOutput var9 = var2.getResultStream(true);</span><br><span class="line">                        var9.writeObject(var8);</span><br><span class="line">                        break;</span><br><span class="line">                    &#125; catch (IOException var88) &#123;</span><br><span class="line">                        throw new MarshalException(&quot;error marshalling return&quot;, var88);</span><br><span class="line">                    &#125;</span><br><span class="line">                case 3:</span><br><span class="line">                    try &#123;</span><br><span class="line">                        var11 = var2.getInputStream();</span><br><span class="line">                        var7 = (String)var11.readObject();</span><br><span class="line">                        var8 = (Remote)var11.readObject();</span><br><span class="line">                    &#125; catch (IOException var85) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var85);</span><br><span class="line">                    &#125; catch (ClassNotFoundException var86) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var86);</span><br><span class="line">                    &#125; finally &#123;</span><br><span class="line">                        var2.releaseInputStream();</span><br><span class="line">                    &#125;</span><br><span class="line"></span><br><span class="line">                    var6.rebind(var7, var8);</span><br><span class="line"></span><br><span class="line">                    try &#123;</span><br><span class="line">                        var2.getResultStream(true);</span><br><span class="line">                        break;</span><br><span class="line">                    &#125; catch (IOException var84) &#123;</span><br><span class="line">                        throw new MarshalException(&quot;error marshalling return&quot;, var84);</span><br><span class="line">                    &#125;</span><br><span class="line">                case 4:</span><br><span class="line">                    try &#123;</span><br><span class="line">                        var10 = var2.getInputStream();</span><br><span class="line">                        var7 = (String)var10.readObject();</span><br><span class="line">                    &#125; catch (IOException var81) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var81);</span><br><span class="line">                    &#125; catch (ClassNotFoundException var82) &#123;</span><br><span class="line">                        throw new UnmarshalException(&quot;error unmarshalling arguments&quot;, var82);</span><br><span class="line">                    &#125; finally &#123;</span><br><span class="line">                        var2.releaseInputStream();</span><br><span class="line">                    &#125;</span><br><span class="line"></span><br><span class="line">                    var6.unbind(var7);</span><br><span class="line"></span><br><span class="line">                    try &#123;</span><br><span class="line">                        var2.getResultStream(true);</span><br><span class="line">                        break;</span><br><span class="line">                    &#125; catch (IOException var80) &#123;</span><br><span class="line">                        throw new MarshalException(&quot;error marshalling return&quot;, var80);</span><br><span class="line">                    &#125;</span><br><span class="line">                default:</span><br><span class="line">                    throw new UnmarshalException(&quot;invalid method number&quot;);</span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure></div>
 
 <p>上述的方法的实现源码，分析一下源码；</p>
 <p>我们与注册中心进行交互可以使用如下几种方式：</p>
@@ -771,54 +1428,124 @@
 <ul>
 <li>bind——可以进行反序列化攻击</li>
 </ul>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072243890.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072243890.png"
+                     
+                ></p>
 <ul>
 <li>lookup——可以进行反序列化攻击</li>
 </ul>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072243781.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072243781.png"
+                     
+                ></p>
 <ul>
 <li>rebind——可以进行反序列化攻击</li>
 </ul>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072244397.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072244397.png"
+                     
+                ></p>
 <ul>
 <li>unbind——可以进行反序列化攻击</li>
 </ul>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072244798.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410072244798.png"
+                     
+                ></p>
 <h3 id="4-6-2-总结"><a href="#4-6-2-总结" class="headerlink" title="4.6.2 总结"></a>4.6.2 总结</h3><p>简单，注册中心就是处理 Target，进行 Skel 的生成与处理。</p>
 <p>漏洞点是在 dispatch 这里，存在反序列化的入口类（除了list，其他都可以攻击）。这里可以结合 CC 链子打的。</p>
 <h2 id="4-7-客户端发起请求，服务端做了什么"><a href="#4-7-客户端发起请求，服务端做了什么" class="headerlink" title="4.7 客户端发起请求，服务端做了什么"></a>4.7 客户端发起请求，服务端做了什么</h2><p>与调试注册中心处理时一致，将断点打在如图的位置；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101518117.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101518117.png"
+                     
+                ></p>
 <p>首先运行Server的debug，然后再运行Client即可，可以看到程序成功运行到断点处；</p>
 <blockquote>
 <p>调试这里有一点小坑，打完两个断点之后，我们得到的第一个 Target 中的 Stub 是 RegistryImpl 的，我们要的不是这个，我们需要的服务端动态代理的Stub，即Proxy</p>
 </blockquote>
 <h3 id="4-7-1-服务端处理分析"><a href="#4-7-1-服务端处理分析" class="headerlink" title="4.7.1 服务端处理分析"></a>4.7.1 服务端处理分析</h3><p>继续F9执行程序，再查看target中的stub，知道得到Proxy的Stub为止，如下图；</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101525048.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101525048.png"
+                     
+                ></p>
 <p>我们继续F8执行到<code>dispatch()</code>方法处，跟进</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101527397.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101527397.png"
+                     
+                ></p>
 <p>继续执行程序来到判断结构可以知道，无论是num值还是skel，都表示我们不会直接执行<code>oldDispatch()</code>函数，如下图所示</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101529430.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101529430.png"
+                     
+                ></p>
 <p>继续F8执行程序可以看到下面就是到了获取输入流，以及Method，Method其实就是我们在客户端调用的<code>sayHello()</code>方法</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101530836.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101530836.png"
+                     
+                ></p>
 <p>继续执行就会来到循环当中的<code>unmarshalValue()</code>方法，之前也提到过很多次这个方法，</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101533166.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101535022.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101533166.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410101535022.png"
+                     
+                ></p>
 <p>其中存在漏洞，会将我们传入的参数<code>hello</code>进行反序列化读出</p>
 <h3 id="4-7-2-总结"><a href="#4-7-2-总结" class="headerlink" title="4.7.2 总结"></a>4.7.2 总结</h3><p>这里的服务端处理客户端的请求连接的过程中存在漏洞，会讲客户端发送过来的参数进行反序列化读取出来；</p>
 <h2 id="4-8-DGC"><a href="#4-8-DGC" class="headerlink" title="4.8 DGC"></a>4.8 DGC</h2><blockquote>
 <p>说实在的，个人认为这部分内容还是相当重要的，因为设置到后面的jrmp绕过相关知识，后面涉及的利用的还是蛮多的。</p>
 </blockquote>
 <h3 id="4-8-1-创建DGC"><a href="#4-8-1-创建DGC" class="headerlink" title="4.8.1 创建DGC"></a>4.8.1 创建DGC</h3><p>首先我们需要了解一下DGC的创建流程到底在哪里，如果我们对前面的调试流程的记忆比较清晰的大概可以记得，我们在ObjectTable中存在一个不明的判断。其实DGC就是在这个时候创建的。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410111723061.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410111723061.png"
+                     
+                ></p>
 <p>实际上我们发现它这是调用了DGCImpl的静态变量dgcLog，在这个过程中会对类进行初始化，调用其中静态代码块中的内容然后执行，所以我们跟进DGCImpl类中的静态代码块。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410111726851.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410111726851.png"
+                     
+                ></p>
 <p>可以看到在<code>DGCImpl</code>类中存在一个静态代码块，在我们调用<code>DGCImpl</code>的静态变量dgcLog的时候就会自动调用该静态代码快进行创建DGC，同时也创建了DGCImpl_skel,DGCImpl_Stub对象，以及封装Target对象，过程与之前的客户端与服务端分析的类似，这里就不在细说了。</p>
 <h3 id="4-8-2-DGC漏洞点"><a href="#4-8-2-DGC漏洞点" class="headerlink" title="4.8.2 DGC漏洞点"></a>4.8.2 DGC漏洞点</h3><blockquote>
 <p>在了解了DGC漏洞点的基础之后，我们来看看DGC到底存在哪些问题？</p>
 </blockquote>
 <p>首先，在<code>DGCImpl_Stub</code>类中存在两个方法，一个是 clean，另外一个是 dirty。<br>clean 就是”强”清除内存，dirty 就是”弱”清除内存。</p>
 <p>来查看类的具体实现我们可以发现，其实在<code>dirty()</code>方法中存在<code>readObject()</code>方法的调用，存在反序列化的入口类，可以尝试去进行反序列化漏洞的利用。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410121251578.png" srcset="/img/loading.gif" lazyload></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202410121251578.png"
+                     
+                ></p>
 <p>相同的，我们来到<code>DGCImpl_Skel</code>类也可以发现，其中存在一个方法<code>dispatch()</code>，其中也调用了<code>readObject()</code>函数，存在反序列化的入口类，可以尝试去进行反序列化漏洞的利用。</p>
 <p>这是在DGC我们需要关注的点，DGC这一块的具体利用可以说到jrmp绕过和JEP290等等，后续在开新章节详细说明；</p>
 <h1 id="五、总结"><a href="#五、总结" class="headerlink" title="五、总结"></a>五、总结</h1><ul>
@@ -828,382 +1555,405 @@
 </ul>
 <p>参考连接：</p>
 <ol>
-<li><a target="_blank" rel="noopener" href="https://drun1baby.top/2022/07/19/Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E4%B9%8BRMI%E4%B8%93%E9%A2%9801-RMI%E5%9F%BA%E7%A1%80/">https://drun1baby.top/2022/07/19/Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E4%B9%8BRMI%E4%B8%93%E9%A2%9801-RMI%E5%9F%BA%E7%A1%80/</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/security-management/365775.html">https://www.freebuf.com/articles/security-management/365775.html</a></li>
+<li><a class="link"   target="_blank" rel="noopener" href="https://drun1baby.top/2022/07/19/Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E4%B9%8BRMI%E4%B8%93%E9%A2%9801-RMI%E5%9F%BA%E7%A1%80/" >https://drun1baby.top/2022/07/19/Java%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E4%B9%8BRMI%E4%B8%93%E9%A2%9801-RMI%E5%9F%BA%E7%A1%80/<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li><a class="link"   target="_blank" rel="noopener" href="https://www.freebuf.com/articles/security-management/365775.html" >https://www.freebuf.com/articles/security-management/365775.html<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
 </ol>
 
-                
-              </div>
-            
-            <hr/>
-            <div>
-              <div class="post-metas my-3">
-  
-    <div class="post-meta mr-3 d-flex align-items-center">
-      <i class="iconfont icon-category"></i>
-      
+		</div>
 
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> RMI基础</li>
+        <li><strong>作者:</strong> coojoo</li>
+        <li><strong>创建于
+                :</strong> 2024-12-06 22:54:19</li>
         
-  <a href="/categories/Java%E5%AE%89%E5%85%A8/" class="category-chain-item">Java安全</a>
-  
-  
+            <li>
+                <strong>更新于
+                    :</strong> 2026-04-27 14:33:12
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://coojoo.cn/2024/12/06/RMI基础/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
 
-      </span>
-    
-  
-</span>
-
-    </div>
-  
-  
-    <div class="post-meta">
-      <i class="iconfont icon-tags"></i>
-      
-        <a href="/tags/Java%E5%AE%89%E5%85%A8/" class="print-no-link">#Java安全</a>
-      
-        <a href="/tags/%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/" class="print-no-link">#反序列化</a>
-      
-        <a href="/tags/RMI/" class="print-no-link">#RMI</a>
-      
-    </div>
-  
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
 </div>
 
+		</div>
+		
 
-              
-  
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/Java%E5%AE%89%E5%85%A8/">#Java安全</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/">#反序列化</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/RMI/">#RMI</a>&nbsp;
+			</li>
+			
+		</ul>
+		
 
-  <div class="license-box my-3">
-    <div class="license-title">
-      <div>RMI基础</div>
-      <div>https://coojoo.cn/2024/12/06/RMI基础/</div>
-    </div>
-    <div class="license-meta">
-      
-        <div class="license-meta-item">
-          <div>作者</div>
-          <div>Candy</div>
-        </div>
-      
-      
-        <div class="license-meta-item license-meta-date">
-          <div>发布于</div>
-          <div>2024年12月6日</div>
-        </div>
-      
-      
-        <div class="license-meta-item license-meta-date">
-          <div>更新于</div>
-          <div>2026年4月27日</div>
-        </div>
-      
-      
-        <div class="license-meta-item">
-          <div>许可协议</div>
-          <div>
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/2024/12/07/SnakeYaml%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E5%9F%BA%E7%A1%80/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">SnakeYaml反序列化基础</span>
+						<span class="post-nav-item">上一篇</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2024/12/06/%E5%8F%AF%E9%AA%8C%E8%AF%81%E5%AF%86%E7%A0%81%E7%89%A9%E7%90%86%E5%AE%89%E5%85%A8TEE%E7%9A%84%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91(PUF)/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">可验证密码物理安全TEE的研究方向(PUF)</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">RMI基础</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E3%80%81RMI%E5%89%8D%E8%A8%80%E4%BB%8B%E7%BB%8D"><span class="nav-text">一、RMI前言介绍</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8C%E3%80%81RMI%E5%9F%BA%E7%A1%80"><span class="nav-text">二、RMI基础</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#2-1-RMI%E4%BB%8B%E7%BB%8D"><span class="nav-text">2.1 RMI介绍</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-2-RMI%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="nav-text">2.2 RMI的实现</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%8D%E5%8A%A1%E7%AB%AFRMI-Server"><span class="nav-text">服务端RMI_Server</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AFRMI-Client"><span class="nav-text">客户端RMI_Client</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E4%BB%8EWireshark%E6%8A%93%E5%8C%85%E5%88%86%E6%9E%90RMI%E9%80%9A%E4%BF%A1%E5%8E%9F%E7%90%86"><span class="nav-text">三、从Wireshark抓包分析RMI通信原理</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E4%BB%8EIDEA%E6%96%AD%E7%82%B9%E5%88%86%E6%9E%90RMI%E9%80%9A%E4%BF%A1%E5%8E%9F%E7%90%86"><span class="nav-text">四、从IDEA断点分析RMI通信原理</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1-%E6%B5%81%E7%A8%8B%E5%88%86%E6%9E%90%E6%80%BB%E8%A7%88"><span class="nav-text">4.1 流程分析总览</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-%E5%88%9B%E5%BB%BA%E8%BF%9C%E7%A8%8B%E6%9C%8D%E5%8A%A1"><span class="nav-text">4.2 创建远程服务</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-1-%E5%8F%91%E5%B8%83%E8%BF%9C%E7%A8%8B%E5%AF%B9%E8%B1%A1"><span class="nav-text">4.2.1 发布远程对象</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-2-%E5%8F%91%E5%B8%83%E5%AE%8C%E6%88%90%E4%B9%8B%E5%90%8E%E7%9A%84%E8%AE%B0%E5%BD%95"><span class="nav-text">4.2.2 发布完成之后的记录</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-3-%E5%88%9B%E5%BB%BA%E8%BF%9C%E7%A8%8B%E6%9C%8D%E5%8A%A1%E5%B0%8F%E7%BB%93"><span class="nav-text">4.2.3 创建远程服务小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-3-%E5%88%9B%E5%BB%BA%E6%B3%A8%E5%86%8C%E4%B8%AD%E5%BF%83-%E7%BB%91%E5%AE%9A"><span class="nav-text">4.3 创建注册中心+绑定</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-1-%E5%88%9B%E5%BB%BA%E6%B3%A8%E5%86%8C%E4%B8%AD%E5%BF%83"><span class="nav-text">4.3.1 创建注册中心</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-2-%E6%9F%A5%E7%9C%8B%E5%B0%81%E8%A3%85%E4%BA%86%E5%93%AA%E4%BA%9B%E6%95%B0%E6%8D%AE%E8%BF%9B%E5%8E%BB"><span class="nav-text">4.3.2 查看封装了哪些数据进去</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-3-%E7%BB%91%E5%AE%9A"><span class="nav-text">4.3.3 绑定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-4-%E5%88%9B%E5%BB%BA%E6%B3%A8%E5%86%8C%E4%B8%AD%E5%BF%83%E5%92%8C%E7%BB%91%E5%AE%9A%E5%B0%8F%E7%BB%93"><span class="nav-text">4.3.4 创建注册中心和绑定小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-4-%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%AF%B7%E6%B1%82%EF%BC%8C%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%B0%83%E7%94%A8%E6%B3%A8%E5%86%8C%E4%B8%AD%E5%BF%83"><span class="nav-text">4.4 客户端请求，客户端调用注册中心</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-1-%E8%8E%B7%E5%8F%96%E6%B3%A8%E5%86%8C%E4%B8%AD%E5%BF%83"><span class="nav-text">4.4.1 获取注册中心</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-2-%E6%9F%A5%E6%89%BE%E8%BF%9C%E7%A8%8B%E5%AF%B9%E8%B1%A1"><span class="nav-text">4.4.2 查找远程对象</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-3-%E6%80%BB%E7%BB%93"><span class="nav-text">4.4.3 总结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-5-%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%AF%B7%E6%B1%82%EF%BC%8C%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%AF%B7%E6%B1%82%E6%9C%8D%E5%8A%A1%E7%AB%AF"><span class="nav-text">4.5 客户端请求，客户端请求服务端</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-1-%E5%88%86%E6%9E%90%E6%9F%A5%E8%AF%A2%E8%BF%9C%E7%A8%8B%E5%AF%B9%E8%B1%A1"><span class="nav-text">4.5.1 分析查询远程对象</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-2-%E6%80%BB%E7%BB%93"><span class="nav-text">4.5.2 总结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-6-%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%8F%91%E8%B5%B7%E8%AF%B7%E6%B1%82%EF%BC%8C%E6%B3%A8%E5%86%8C%E4%B8%AD%E5%BF%83%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86"><span class="nav-text">4.6 客户端发起请求，注册中心如何处理</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-1-%E6%B3%A8%E5%86%8C%E4%B8%AD%E5%BF%83%E5%A4%84%E7%90%86%E5%88%86%E6%9E%90"><span class="nav-text">4.6.1 注册中心处理分析</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-2-%E6%80%BB%E7%BB%93"><span class="nav-text">4.6.2 总结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-7-%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%8F%91%E8%B5%B7%E8%AF%B7%E6%B1%82%EF%BC%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88"><span class="nav-text">4.7 客户端发起请求，服务端做了什么</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-7-1-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%A4%84%E7%90%86%E5%88%86%E6%9E%90"><span class="nav-text">4.7.1 服务端处理分析</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-7-2-%E6%80%BB%E7%BB%93"><span class="nav-text">4.7.2 总结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-8-DGC"><span class="nav-text">4.8 DGC</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-8-1-%E5%88%9B%E5%BB%BADGC"><span class="nav-text">4.8.1 创建DGC</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-8-2-DGC%E6%BC%8F%E6%B4%9E%E7%82%B9"><span class="nav-text">4.8.2 DGC漏洞点</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-text">五、总结</span></a></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
             
-              
-              
-                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
-                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
-                    <i class="iconfont icon-cc-by"></i>
-                  </span>
-                </a>
-              
+              <span>2024</span>
+              -
             
-          </div>
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.8s; color: #ef4444"></i>&nbsp;&nbsp;<a href="/">coojoo</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 83 篇文章
+                    </span>
+                    
+                        <span>
+                            共 226.4k 字
+                        </span>
+                    
+                </p>
+            
         </div>
-      
-    </div>
-    <div class="license-icon iconfont"></div>
-  </div>
-
-
-
-              
-                <div class="post-prevnext my-3">
-                  <article class="post-prev col-6">
-                    
-                    
-                      <a href="/2024/12/07/SnakeYaml%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E5%9F%BA%E7%A1%80/" title="SnakeYaml反序列化基础">
-                        <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">SnakeYaml反序列化基础</span>
-                        <span class="visible-mobile">上一篇</span>
-                      </a>
-                    
-                  </article>
-                  <article class="post-next col-6">
-                    
-                    
-                      <a href="/2024/12/06/%E5%8F%AF%E9%AA%8C%E8%AF%81%E5%AF%86%E7%A0%81%E7%89%A9%E7%90%86%E5%AE%89%E5%85%A8TEE%E7%9A%84%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91(PUF)/" title="可验证密码物理安全TEE的研究方向(PUF)">
-                        <span class="hidden-mobile">可验证密码物理安全TEE的研究方向(PUF)</span>
-                        <span class="visible-mobile">下一篇</span>
-                        <i class="iconfont icon-arrowright"></i>
-                      </a>
-                    
-                  </article>
-                </div>
-              
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
             </div>
-
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
             
-          </article>
-        </div>
-      </div>
-    </div>
+                
+        
+                
+        
+                
 
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
+                    
+                        <script data-swup-reload-script src="/js/mathjax-loader.js"></script>
+                    
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
 </div>
 
 
-
-  </aside>
-
-
-    </div>
-  </div>
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
 </div>
+	
+
+</main>
 
 
 
+<script src="/js/build/libs/Swup.min.js"></script>
 
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
 
-  
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
 
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
 
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
 
-  
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
 
-
-
-  
-
-
-
-  
-
-
-
-
-
-
-
-
-
-    
-
-    
-      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
-        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
-      </a>
-    
-
-    
-      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-     aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header text-center">
-        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
-        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body mx-3">
-        <div class="md-form mb-5">
-          <input type="text" id="local-search-input" class="form-control validate">
-          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
-        </div>
-        <div class="list-group" id="local-search-result"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-    
-
-    
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-  
-    <div class="footer-content">
-       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Candy</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
-    </div>
-  
-  
-  
-</div>
-
-  </footer>
-
-  <!-- Scripts -->
-  
-  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
-  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
-
-  <script>
-    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
-    NProgress.start()
-    window.addEventListener('load', function() {
-      NProgress.done();
-    })
-  </script>
-
-
-<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
-<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
-<script  src="/js/events.js" ></script>
-<script  src="/js/plugins.js" ></script>
-
-
-  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
-  <script>
-    (function (window, document) {
-      var typing = Fluid.plugins.typing;
-      var subtitle = document.getElementById('subtitle');
-      if (!subtitle || !typing) {
-        return;
-      }
-      var text = subtitle.getAttribute('data-typed-text');
-      
-        typing(text);
-      
-    })(window, document);
-  </script>
-
-
-
-
-  
-    <script  src="/js/img-lazyload.js" ></script>
-  
-
-
-
-
-  
 <script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    window.tocbot.init(Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc));
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-      }
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
     });
-  });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
 </script>
 
 
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
-
-  <script>Fluid.plugins.codeWidget();</script>
 
 
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
-    window.anchors.options = {
-      placement: CONFIG.anchorjs.placement,
-      visible  : CONFIG.anchorjs.visible
-    };
-    if (CONFIG.anchorjs.icon) {
-      window.anchors.options.icon = CONFIG.anchorjs.icon;
-    }
-    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-    var res = [];
-    for (var item of el) {
-      res.push('.markdown-body > ' + item.trim());
-    }
-    if (CONFIG.anchorjs.placement === 'left') {
-      window.anchors.options.class = 'anchorjs-link-left';
-    }
-    window.anchors.add(res.join(', '));
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('anchors' in window) {
-        anchors.removeAll();
-        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-        var res = [];
-        for (var item of el) {
-          res.push('.markdown-body > ' + item.trim());
-        }
-        if (CONFIG.anchorjs.placement === 'left') {
-          anchors.options.class = 'anchorjs-link-left';
-        }
-        anchors.add(res.join(', '));
-      }
-    });
-  });
-</script>
+	
+<script src="/js/build/main.js" type="module"></script>
 
 
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
-    Fluid.plugins.fancyBox();
-  });
-</script>
 
+    
+<script src="/js/build/libs/odometer.min.js"></script>
 
-  <script  src="/js/local-search.js" ></script>
-
-  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
 
 
 
 
 
-<!-- 主题的启动项，将它保持在最底部 -->
-<!-- the boot of the theme, keep it at the bottom -->
-<script  src="/js/boot.js" ></script>
 
 
   
+<script src="/js/build/libs/Typed.min.js"></script>
 
-  <noscript>
-    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
-  </noscript>
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
 </body>
+
 </html>

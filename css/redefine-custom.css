@@ -1,0 +1,251 @@
+/* Redefine 轻量补充样式（完全复用 Redefine 原生 CSS 变量） */
+
+/* 隐藏页脚左侧「由 Hexo 驱动 / 主题 Redefine」区块，保持页脚居中简洁 */
+footer.footer .info-container > div:has(a[href="https://hexo.io"]) {
+  display: none;
+}
+
+/* 首页亮色模式下，暗色头图顶部的导航栏使用深色磨砂底 + 白色清晰文字；滚动后恢复浅色磨砂 */
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) {
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .logo-title,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .logo-title h1,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .navbar-item,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .navbar-item a,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .navbar-item i,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .icon-item,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .icon-item i {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .navbar-bar-middle,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .navbar-bar-middle::before,
+html.light .page-container:not(.navbar-shrink) .navbar-container:has(.has-home-banner) .navbar-bar-middle::after {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* 首页 Banner 轻微暗角遮罩，保证白色标题在深浅背景上始终清晰 */
+.home-banner-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(10, 14, 24, 0.34) 0%, rgba(10, 14, 24, 0.52) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.home-banner-container .content {
+  position: relative;
+  z-index: 2;
+}
+
+/* 关于页头部名片（贴合 Redefine 原生圆角卡片与方圆头像规范） */
+.redefine-about-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 2rem;
+  border-radius: 16px;
+  background: var(--second-background-color);
+  border: 1px solid var(--border-color);
+}
+
+.redefine-about-avatar-wrap {
+  width: 92px;
+  height: 92px;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 10px var(--shadow-color-1);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.redefine-about-avatar {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 14px !important;
+  object-fit: cover;
+  margin: 0 !important;
+  display: block;
+  box-shadow: none !important;
+}
+
+.redefine-about-meta {
+  min-width: 0;
+}
+
+.redefine-about-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--first-text-color);
+  line-height: 1.25;
+  margin-bottom: 0.35rem;
+}
+
+.redefine-about-tagline {
+  margin: 0 0 0.25rem !important;
+  font-size: 0.95rem;
+  color: var(--second-text-color);
+}
+
+.redefine-about-roles {
+  margin: 0 0 0.75rem !important;
+  font-size: 0.85rem;
+  color: var(--third-text-color);
+}
+
+.redefine-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.redefine-about-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.78rem;
+  font-size: 0.84rem;
+  border-radius: 9px;
+  color: var(--second-text-color) !important;
+  background: var(--background-color);
+  border: 1px solid var(--border-color);
+  text-decoration: none !important;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.redefine-about-links a:hover {
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+}
+
+/* 关于页工具与技术栈标签组（原生 Redefine 轻质感胶囊） */
+.redefine-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.redefine-skill-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.redefine-skill-label {
+  flex: 0 0 4.8rem;
+  padding-top: 0.28rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--third-text-color);
+}
+
+.redefine-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.redefine-skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.68rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--second-text-color);
+  background: var(--second-background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.redefine-skill-pill i {
+  font-size: 0.86em;
+  color: var(--primary-color);
+  opacity: 0.85;
+}
+
+.redefine-skill-pill:hover {
+  color: var(--first-text-color);
+  border-color: var(--primary-color);
+}
+
+/* 保留对外链 shields 徽章的兜底排版 */
+.markdown-body img[src*="img.shields.io"] {
+  display: inline-block !important;
+  width: auto !important;
+  height: 22px !important;
+  margin: 0 0.25rem 0.2rem 0 !important;
+  vertical-align: middle;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+/* 随笔页内极简分类与标签（融入 Redefine 原生卡片） */
+#shuoshuo-content .redefine-essay-meta {
+  margin-bottom: 0.45rem;
+}
+
+#shuoshuo-content .redefine-essay-cat {
+  display: inline-block;
+  padding: 0.08rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--primary-color);
+  background: var(--third-background-color);
+  border-radius: 6px;
+}
+
+#shuoshuo-content p {
+  margin: 0.45rem 0;
+  line-height: 1.8;
+}
+
+#shuoshuo-content .redefine-essay-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+#shuoshuo-content .redefine-essay-tag {
+  font-size: 0.8rem;
+  color: var(--third-text-color);
+}
+
+@media (max-width: 640px) {
+  .redefine-about-hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.25rem 1rem;
+  }
+
+  .redefine-about-links {
+    justify-content: center;
+  }
+
+  .redefine-skill-row {
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .redefine-skill-label {
+    flex: none;
+    padding-top: 0;
+  }
+}
