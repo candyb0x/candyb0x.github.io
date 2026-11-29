@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="e1-c" x1="12" y1="12" x2="86" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="e1-j" x1="46" y1="24" x2="40" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 方案 1：环形同心徽标 C(jo) —— 外环 C 环抱独立清晰的 j 与 o，1:1 比例极适合导航栏与 Favicon -->
+  <!-- 外环 C：圆心 (50,50), r=40, 右侧大开口（-42° 到 +42°） -->
+  <path
+    d="M 79.7 23.2 A 40 40 0 1 0 79.7 76.8"
+    fill="none"
+    stroke="url(#e1-c)"
+    stroke-width="9.5"
+    stroke-linecap="round"
+  />
+
+  <!-- 内部 J：干净不碰边，居中偏左 -->
+  <circle cx="45" cy="28.5" r="4.8" fill="#38BDF8"/>
+  <path
+    d="M 45 41 L 45 60.5 C 45 66.8 40.5 70.5 34.8 70.5 C 32.5 70.5 30.8 69.9 29.5 69"
+    fill="none"
+    stroke="url(#e1-j)"
+    stroke-width="8.2"
+    stroke-linecap="round"
+  />
+
+  <!-- 右侧嵌套 O：与 C 开口自然衔接，呼吸感饱满 -->
+  <circle
+    cx="72.5"
+    cy="52"
+    r="13.2"
+    fill="none"
+    stroke="#38BDF8"
+    stroke-width="8.2"
+  />
+</svg>

@@ -1,5 +1,21 @@
 /* Redefine 轻量补充样式（完全复用 Redefine 原生 CSS 变量） */
 
+/* 导航栏左上角无底片透明 Logo 尺寸与对齐 */
+.navbar-container .logo-image {
+  width: auto !important;
+  height: 28px !important;
+  margin-right: 9px !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+.navbar-container .logo-image img {
+  width: auto !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  object-fit: contain;
+}
+
 /* 隐藏页脚左侧「由 Hexo 驱动 / 主题 Redefine」区块，保持页脚居中简洁 */
 footer.footer .info-container > div:has(a[href="https://hexo.io"]) {
   display: none;
