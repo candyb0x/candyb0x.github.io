@@ -22,7 +22,7 @@
     <meta name="description" content="原文下载：Research_Directions_for_Verifiable_Crypto-Physically_Secure_TEEs.pdf  本文只详细阅读第三章节-遗忘根信任生成，剩下的章节请自行阅读分析  一、研究背景如何通过遗忘方式生成签名密钥（根信任），签名密钥在生成的时候不被任何第三方所知？ PUFs 和 True Random Number Generators(TRNG) 是">
 <meta property="og:type" content="article">
 <meta property="og:title" content="可验证密码物理安全TEE的研究方向(PUF)">
-<meta property="og:url" content="http://candyb0x.github.io/2024/12/06/%E5%8F%AF%E9%AA%8C%E8%AF%81%E5%AF%86%E7%A0%81%E7%89%A9%E7%90%86%E5%AE%89%E5%85%A8TEE%E7%9A%84%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91(PUF)/index.html">
+<meta property="og:url" content="https://coojoo.cn/2024/12/06/%E5%8F%AF%E9%AA%8C%E8%AF%81%E5%AF%86%E7%A0%81%E7%89%A9%E7%90%86%E5%AE%89%E5%85%A8TEE%E7%9A%84%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91(PUF)/index.html">
 <meta property="og:site_name" content="Welcome Candy Box">
 <meta property="og:description" content="原文下载：Research_Directions_for_Verifiable_Crypto-Physically_Secure_TEEs.pdf  本文只详细阅读第三章节-遗忘根信任生成，剩下的章节请自行阅读分析  一、研究背景如何通过遗忘方式生成签名密钥（根信任），签名密钥在生成的时候不被任何第三方所知？ PUFs 和 True Random Number Generators(TRNG) 是">
 <meta property="og:locale" content="zh_CN">
@@ -73,11 +73,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/essay.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"candyb0x.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -327,7 +331,7 @@
 <p>PUFs 和 True Random Number Generators(TRNG) 是目前所知最安全的方法生成签名密钥</p>
 <p>TRNGs 由于每次生成的都是不同的密钥，因此如果将 TRNGs 使用到签名密钥（根信任）中，就必须将生成的密钥存储在非遗忘式的内存中，例如苹果的 Secure Envlave，非遗忘式的内存容易遭受镜像攻击。</p>
 <p>PUFs 能够在芯片启动的时候再次生成相同的密钥并且不需要将该密钥存储在非遗忘式的内存中，因此将该密钥用于签署和验证固件时，没有任何第三方能够知道该密钥的生成以及生成的密钥；</p>
-<h2 id="二、基础组件分析"><a href="#二、基础组件分析" class="headerlink" title="二、基础组件分析"></a>二、基础组件分析</h2><h2 id="2-1-理论基础"><a href="#2-1-理论基础" class="headerlink" title="2.1 理论基础"></a>2.1 理论基础</h2><h3 id="2-1-1-PUFs-的基本介绍"><a href="#2-1-1-PUFs-的基本介绍" class="headerlink" title="2.1.1 PUFs 的基本介绍"></a>2.1.1 PUFs 的基本介绍</h3><p>参考链接：<a href="https://candyb0x.github.io/2024/11/30/%E7%89%A9%E7%90%86%E4%B8%8D%E5%8F%AF%E5%85%8B%E9%9A%86%E5%87%BD%E6%95%B0PUF%E5%9F%BA%E7%A1%80/">https://candyb0x.github.io/2024/11/30/%E7%89%A9%E7%90%86%E4%B8%8D%E5%8F%AF%E5%85%8B%E9%9A%86%E5%87%BD%E6%95%B0PUF%E5%9F%BA%E7%A1%80/</a></p>
+<h2 id="二、基础组件分析"><a href="#二、基础组件分析" class="headerlink" title="二、基础组件分析"></a>二、基础组件分析</h2><h2 id="2-1-理论基础"><a href="#2-1-理论基础" class="headerlink" title="2.1 理论基础"></a>2.1 理论基础</h2><h3 id="2-1-1-PUFs-的基本介绍"><a href="#2-1-1-PUFs-的基本介绍" class="headerlink" title="2.1.1 PUFs 的基本介绍"></a>2.1.1 PUFs 的基本介绍</h3><p>参考链接：<a target="_blank" rel="noopener" href="https://candyb0x.github.io/2024/11/30/%E7%89%A9%E7%90%86%E4%B8%8D%E5%8F%AF%E5%85%8B%E9%9A%86%E5%87%BD%E6%95%B0PUF%E5%9F%BA%E7%A1%80/">https://candyb0x.github.io/2024/11/30/%E7%89%A9%E7%90%86%E4%B8%8D%E5%8F%AF%E5%85%8B%E9%9A%86%E5%87%BD%E6%95%B0PUF%E5%9F%BA%E7%A1%80/</a></p>
 <h3 id="2-1-2-强弱-PUFs-的比较"><a href="#2-1-2-强弱-PUFs-的比较" class="headerlink" title="2.1.2 强弱 PUFs 的比较"></a>2.1.2 强弱 PUFs 的比较</h3><p>区分强弱 PUFs 的依据在于 PUFs 的挑战-响应对（CRPs）对的大小；</p>
 <p>PUFs 具有大量的 CRPs 被定义为“强”PUFs 或者认证 PUFs，强 PUFs 理论上更容易受到攻击，最为显著的就是机器学习攻击，并且也还没有被认为是安全的。</p>
 <p>PUFs 具有少量的 CRPs 被定义为“弱”PUFs 或者密钥 PUFs，由于少量的 CRPs 不能被机器学习攻击所利用，从而使得其安全性较高，现已在商业中广泛应用，尤其是物联网（IoT）设备；</p>
@@ -400,7 +404,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>可验证密码物理安全TEE的研究方向(PUF)</div>
-      <div>http://candyb0x.github.io/2024/12/06/可验证密码物理安全TEE的研究方向(PUF)/</div>
+      <div>https://coojoo.cn/2024/12/06/可验证密码物理安全TEE的研究方向(PUF)/</div>
     </div>
     <div class="license-meta">
       

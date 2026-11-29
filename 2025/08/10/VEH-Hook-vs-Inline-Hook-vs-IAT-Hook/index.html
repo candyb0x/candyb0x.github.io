@@ -22,7 +22,7 @@
     <meta name="description" content="VEH Hook Windows 有异常处理机制（SEH &#x2F; VEH），可以在访问非法内存、执行非法指令时触发。 VEH Hook 的思路是：故意在目标函数入口插入一个“非法指令”（比如 INT 3 或无效操作码），当程序执行到这里时，会触发异常。 我们提前注册一个 VEH Handler（异常处理函数），在异常里拦截执行流程，转到我们的 Hook Handler。  123456789">
 <meta property="og:type" content="article">
 <meta property="og:title" content="VEH Hook vs Inline Hook vs IAT Hook">
-<meta property="og:url" content="http://candyb0x.github.io/2025/08/10/VEH-Hook-vs-Inline-Hook-vs-IAT-Hook/index.html">
+<meta property="og:url" content="https://coojoo.cn/2025/08/10/VEH-Hook-vs-Inline-Hook-vs-IAT-Hook/index.html">
 <meta property="og:site_name" content="Welcome Candy Box">
 <meta property="og:description" content="VEH Hook Windows 有异常处理机制（SEH &#x2F; VEH），可以在访问非法内存、执行非法指令时触发。 VEH Hook 的思路是：故意在目标函数入口插入一个“非法指令”（比如 INT 3 或无效操作码），当程序执行到这里时，会触发异常。 我们提前注册一个 VEH Handler（异常处理函数），在异常里拦截执行流程，转到我们的 Hook Handler。  123456789">
 <meta property="og:locale" content="zh_CN">
@@ -72,11 +72,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/essay.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"candyb0x.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -386,7 +390,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>VEH Hook vs Inline Hook vs IAT Hook</div>
-      <div>http://candyb0x.github.io/2025/08/10/VEH-Hook-vs-Inline-Hook-vs-IAT-Hook/</div>
+      <div>https://coojoo.cn/2025/08/10/VEH-Hook-vs-Inline-Hook-vs-IAT-Hook/</div>
     </div>
     <div class="license-meta">
       

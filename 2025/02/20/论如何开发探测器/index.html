@@ -22,7 +22,7 @@
     <meta name="description" content="一、主机存活探测器1.1 ICMP ping 探测 原理：发送 ICMP Echo 请求（ping），如果目标回复 Echo Reply，则主机存活 实现方法：直接通过调用 ping 命令探测所在的主机端口即可；  12345678910111213141516171819202122232425import subprocessimport platformimport ipaddressdef">
 <meta property="og:type" content="article">
 <meta property="og:title" content="基本扫描器的开发方法">
-<meta property="og:url" content="http://candyb0x.github.io/2025/02/20/%E8%AE%BA%E5%A6%82%E4%BD%95%E5%BC%80%E5%8F%91%E6%8E%A2%E6%B5%8B%E5%99%A8/index.html">
+<meta property="og:url" content="https://coojoo.cn/2025/02/20/%E8%AE%BA%E5%A6%82%E4%BD%95%E5%BC%80%E5%8F%91%E6%8E%A2%E6%B5%8B%E5%99%A8/index.html">
 <meta property="og:site_name" content="Welcome Candy Box">
 <meta property="og:description" content="一、主机存活探测器1.1 ICMP ping 探测 原理：发送 ICMP Echo 请求（ping），如果目标回复 Echo Reply，则主机存活 实现方法：直接通过调用 ping 命令探测所在的主机端口即可；  12345678910111213141516171819202122232425import subprocessimport platformimport ipaddressdef">
 <meta property="og:locale" content="zh_CN">
@@ -72,11 +72,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/essay.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"candyb0x.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -454,7 +458,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>基本扫描器的开发方法</div>
-      <div>http://candyb0x.github.io/2025/02/20/论如何开发探测器/</div>
+      <div>https://coojoo.cn/2025/02/20/论如何开发探测器/</div>
     </div>
     <div class="license-meta">
       

@@ -22,7 +22,7 @@
     <meta name="description" content="回调函数基础概念回调函数（Callback Function）是一种编程模式，指的是将一个函数作为参数传递给另一个函数，并在特定条件满足时被调用的函数。在Windows API中，回调函数被广泛用于事件处理、异步操作等场景。 12345&#x2F;&#x2F; 回调函数的基本定义typedef BOOL (WINAPI *CALLBACK_FUNCTION)(LPVOID lpParameter);&#x2F;&#x2F; 使用回调函数">
 <meta property="og:type" content="article">
 <meta property="og:title" content="回调函数Callbacks">
-<meta property="og:url" content="http://candyb0x.github.io/2025/10/09/%E5%9B%9E%E8%B0%83%E5%87%BD%E6%95%B0Callbacks/index.html">
+<meta property="og:url" content="https://coojoo.cn/2025/10/09/%E5%9B%9E%E8%B0%83%E5%87%BD%E6%95%B0Callbacks/index.html">
 <meta property="og:site_name" content="Welcome Candy Box">
 <meta property="og:description" content="回调函数基础概念回调函数（Callback Function）是一种编程模式，指的是将一个函数作为参数传递给另一个函数，并在特定条件满足时被调用的函数。在Windows API中，回调函数被广泛用于事件处理、异步操作等场景。 12345&#x2F;&#x2F; 回调函数的基本定义typedef BOOL (WINAPI *CALLBACK_FUNCTION)(LPVOID lpParameter);&#x2F;&#x2F; 使用回调函数">
 <meta property="og:locale" content="zh_CN">
@@ -71,11 +71,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/essay.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"candyb0x.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -399,7 +403,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>回调函数Callbacks</div>
-      <div>http://candyb0x.github.io/2025/10/09/回调函数Callbacks/</div>
+      <div>https://coojoo.cn/2025/10/09/回调函数Callbacks/</div>
     </div>
     <div class="license-meta">
       

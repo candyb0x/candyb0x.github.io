@@ -22,7 +22,7 @@
     <meta name="description" content="对于一个项目的开发我个人觉得最关键的还是整体架构的设计，如果不在一开始确定的话，后续开发很容易出现功能重叠或者分工不明的情况发生。与此同时，在确定一些基础模块的功能设计思路和目标，这样一个整体架构就简单的设计出来，后续根据这个基础架构进行拓展即可。对于一些 UML 图和 api 接口文档等，那还是算了，我又不需要完成作业或者公司业务，这种东西不需要，自己后续清楚即可。 一、系统总体目标对于初期设计">
 <meta property="og:type" content="article">
 <meta property="og:title" content="从0开始手搓C2 - 基础架构">
-<meta property="og:url" content="http://candyb0x.github.io/2025/10/12/%E4%BB%8E0%E5%BC%80%E5%A7%8B%E6%89%8B%E6%90%93C2-%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84/index.html">
+<meta property="og:url" content="https://coojoo.cn/2025/10/12/%E4%BB%8E0%E5%BC%80%E5%A7%8B%E6%89%8B%E6%90%93C2-%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84/index.html">
 <meta property="og:site_name" content="Welcome Candy Box">
 <meta property="og:description" content="对于一个项目的开发我个人觉得最关键的还是整体架构的设计，如果不在一开始确定的话，后续开发很容易出现功能重叠或者分工不明的情况发生。与此同时，在确定一些基础模块的功能设计思路和目标，这样一个整体架构就简单的设计出来，后续根据这个基础架构进行拓展即可。对于一些 UML 图和 api 接口文档等，那还是算了，我又不需要完成作业或者公司业务，这种东西不需要，自己后续清楚即可。 一、系统总体目标对于初期设计">
 <meta property="og:locale" content="zh_CN">
@@ -74,11 +74,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/essay.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"candyb0x.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -417,7 +421,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>从0开始手搓C2 - 基础架构</div>
-      <div>http://candyb0x.github.io/2025/10/12/从0开始手搓C2-基础架构/</div>
+      <div>https://coojoo.cn/2025/10/12/从0开始手搓C2-基础架构/</div>
     </div>
     <div class="license-meta">
       

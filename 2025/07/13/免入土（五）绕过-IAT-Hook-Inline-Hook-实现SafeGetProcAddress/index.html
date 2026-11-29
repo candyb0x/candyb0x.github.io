@@ -22,7 +22,7 @@
     <meta name="description" content="一、概述无论是刚学习免杀对抗的时候，还是再后期制作免杀木马的时候，都难免接触到一些名词，如自实现 API、IAT 绕过等等，说的都是关于 Windows 官方的 API，这些 API 函数最后会呈现在导入表中，容易被杀软检测。 在日常开发免杀木马的时候，想要动态调用模块里的函数，一般都是通过LoadLibrary 加载模块，再使用GetProcAddress 根据名字获取函数地址进行调用，这就十分">
 <meta property="og:type" content="article">
 <meta property="og:title" content="免入土（五）通过 PEB 直接获取 API 地址调用自实现 Windows API">
-<meta property="og:url" content="http://candyb0x.github.io/2025/07/13/%E5%85%8D%E5%85%A5%E5%9C%9F%EF%BC%88%E4%BA%94%EF%BC%89%E7%BB%95%E8%BF%87-IAT-Hook-Inline-Hook-%E5%AE%9E%E7%8E%B0SafeGetProcAddress/index.html">
+<meta property="og:url" content="https://coojoo.cn/2025/07/13/%E5%85%8D%E5%85%A5%E5%9C%9F%EF%BC%88%E4%BA%94%EF%BC%89%E7%BB%95%E8%BF%87-IAT-Hook-Inline-Hook-%E5%AE%9E%E7%8E%B0SafeGetProcAddress/index.html">
 <meta property="og:site_name" content="Welcome Candy Box">
 <meta property="og:description" content="一、概述无论是刚学习免杀对抗的时候，还是再后期制作免杀木马的时候，都难免接触到一些名词，如自实现 API、IAT 绕过等等，说的都是关于 Windows 官方的 API，这些 API 函数最后会呈现在导入表中，容易被杀软检测。 在日常开发免杀木马的时候，想要动态调用模块里的函数，一般都是通过LoadLibrary 加载模块，再使用GetProcAddress 根据名字获取函数地址进行调用，这就十分">
 <meta property="og:locale" content="zh_CN">
@@ -72,11 +72,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/essay.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"candyb0x.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -441,7 +445,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>免入土（五）通过 PEB 直接获取 API 地址调用自实现 Windows API</div>
-      <div>http://candyb0x.github.io/2025/07/13/免入土（五）绕过-IAT-Hook-Inline-Hook-实现SafeGetProcAddress/</div>
+      <div>https://coojoo.cn/2025/07/13/免入土（五）绕过-IAT-Hook-Inline-Hook-实现SafeGetProcAddress/</div>
     </div>
     <div class="license-meta">
       

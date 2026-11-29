@@ -22,7 +22,7 @@
     <meta name="description" content="一、安装docker环境首先，我们需要一个docker环境，直接通过命令安装即可，也可以通过官方的安装脚本安装也可以。 1sudo apt install docker -y  二、vulfocus镜像 这里主要是讨论以下网上教程都在使用的两种方法（反正我两种都没安装上） 方法一：直接通过官方的docker镜像拉取，这种方法在同步环境的时候会报“服务器内部错误，请联系管理员”，似乎是由于镜像并不是">
 <meta property="og:type" content="article">
 <meta property="og:title" content="vulfocus靶场搭建教程">
-<meta property="og:url" content="http://candyb0x.github.io/2024/07/16/vulfocus%E9%9D%B6%E5%9C%BA%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/index.html">
+<meta property="og:url" content="https://coojoo.cn/2024/07/16/vulfocus%E9%9D%B6%E5%9C%BA%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/index.html">
 <meta property="og:site_name" content="Welcome Candy Box">
 <meta property="og:description" content="一、安装docker环境首先，我们需要一个docker环境，直接通过命令安装即可，也可以通过官方的安装脚本安装也可以。 1sudo apt install docker -y  二、vulfocus镜像 这里主要是讨论以下网上教程都在使用的两种方法（反正我两种都没安装上） 方法一：直接通过官方的docker镜像拉取，这种方法在同步环境的时候会报“服务器内部错误，请联系管理员”，似乎是由于镜像并不是">
 <meta property="og:locale" content="zh_CN">
@@ -81,11 +81,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/essay.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"candyb0x.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"coojoo.cn","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":false},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":2},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -344,7 +348,7 @@
 
 <p>但是我们在拉取<code>vulfocus/vulfocus:0.3.2.11</code>时可能会遇到以下问题或io timeout问题等等（如果你们确实没有任何问题就直接跳过配置代理的过程）</p>
 <p><img src="https://cdn.jsdelivr.net/gh/candyb0x/PicgoBed@main/typoraImg/202407162116641.png" srcset="/img/loading.gif" lazyload alt="image-20240716211610603"></p>
-<p>经过无数次docker镜像源更换与测试我发现，这并不是docker镜像源的问题，而是vulfocus&#x2F;vulfocus:0.3.2.11似乎只有dockerhub才能拉取到，所以似乎无法直接通过修改docker源来解决问题。这时候我们需要为Linux系统配置代理，详细教程参考：<a href="https://candyb0x.github.io/2024/07/16/Clash-for-Linux%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">Clash-for-Linux搭建教程</a>；</p>
+<p>经过无数次docker镜像源更换与测试我发现，这并不是docker镜像源的问题，而是vulfocus&#x2F;vulfocus:0.3.2.11似乎只有dockerhub才能拉取到，所以似乎无法直接通过修改docker源来解决问题。这时候我们需要为Linux系统配置代理，详细教程参考：<a target="_blank" rel="noopener" href="https://candyb0x.github.io/2024/07/16/Clash-for-Linux%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">Clash-for-Linux搭建教程</a>；</p>
 <p>配置完Linux系统代理后，我们还需要单独为docker配置代理才能够让拉取通过代理进行，以下时Docker代理配置的方法</p>
 <h3 id="1-创建Docker守护进程配置目录"><a href="#1-创建Docker守护进程配置目录" class="headerlink" title="1. 创建Docker守护进程配置目录"></a>1. 创建Docker守护进程配置目录</h3><p>如果目录不存在，先创建目录：</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">sudo <span class="hljs-built_in">mkdir</span> -p /etc/systemd/system/docker.service.d<br></code></pre></td></tr></table></figure>
@@ -438,7 +442,7 @@
   <div class="license-box my-3">
     <div class="license-title">
       <div>vulfocus靶场搭建教程</div>
-      <div>http://candyb0x.github.io/2024/07/16/vulfocus靶场搭建教程/</div>
+      <div>https://coojoo.cn/2024/07/16/vulfocus靶场搭建教程/</div>
     </div>
     <div class="license-meta">
       
